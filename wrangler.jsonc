@@ -1,0 +1,14 @@
+// Red de seguridad, no la configuración principal (como en funcional-i3).
+//
+// Este sitio se publica con Cloudflare PAGES (ver DESPLIEGUE.md), que ignora
+// este archivo. Existe porque el panel de Cloudflare ofrece por defecto un
+// WORKER, cuyo `npx wrangler deploy` llegó a publicar una vez la raíz entera
+// de un repo, .git/ incluido. Con esto, si se despliega como Worker por
+// error, solo sale dist/: lo que deja build.sh, sin pruebas ni historial.
+{
+  "name": "procesos-i3",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

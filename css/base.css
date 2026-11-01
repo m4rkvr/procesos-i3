@@ -1,0 +1,669 @@
+/* ============================================================
+   base.css — el marco (de funcional-i3): fondo con estrellas y grano, cabecera, índice,
+   colofón y las piezas que comparten todas las vistas (etiquetas del
+   póster, botones, chips, enlaces a resultados).
+
+   Regla de la casa (la de integracion-i3): el adorno vive en los BORDES
+   —fondo, cabeceras, portada— y nunca dentro de la columna de lectura.
+   Esto se estudia; el póster es el marco, no la página.
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--cab-alto) + 18px);
+}
+
+body {
+  margin: 0;
+  background: var(--noche);
+  color: var(--crema);
+  font-family: var(--f-texto);
+  font-size: var(--cuerpo);
+  line-height: var(--interlinea);
+  font-variant-numeric: lining-nums proportional-nums;
+  font-feature-settings: 'ss01' on;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El cielo del póster: un resplandor cian arriba a la derecha y, encima,
+   estrellas —cruces y puntos crema muy tenues en una tesela grande, para
+   que no se note la repetición—. SVG en línea: cero peticiones. En la
+   versión clara las estrellas se apagan (--estrellas: 0). */
+body {
+  background-image: radial-gradient(ellipse 80% 60% at 100% 0%, var(--acento-velo), transparent 60%);
+  background-attachment: fixed;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--estrellas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cg fill='%23ECF1EA'%3E%3Cpath d='M83 118h9v1.6h-9zM86.7 114.3h1.6v9h-1.6z'/%3E%3Cpath opacity='.7' d='M512 64h7v1.4h-7zM514.8 61.2h1.4v7h-1.4z'/%3E%3Cpath opacity='.85' d='M430 402h9v1.6h-9zM433.7 398.3h1.6v9h-1.6z'/%3E%3Cpath opacity='.65' d='M150 520h7v1.4h-7zM152.8 517.2h1.4v7h-1.4z'/%3E%3Cpath opacity='.8' d='M598 560h9v1.6h-9zM601.7 556.3h1.6v9h-1.6z'/%3E%3Ccircle cx='260' cy='40' r='1'/%3E%3Ccircle cx='330' cy='250' r='1.2' opacity='.9'/%3E%3Ccircle cx='40' cy='330' r='.9' opacity='.9'/%3E%3Ccircle cx='560' cy='300' r='1' opacity='.75'/%3E%3Ccircle cx='250' cy='610' r='1.1' opacity='.9'/%3E%3Ccircle cx='470' cy='190' r='.8' opacity='.9'/%3E%3Ccircle cx='200' cy='220' r='.8' opacity='.65'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* El grano del póster. Encima de todo y sin atrapar clics. */
+#grano {
+  position: fixed; inset: 0; z-index: 90;
+  pointer-events: none;
+  opacity: var(--grano);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .88  0 0 0 1.1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--acento); color: var(--sobre-acento); }
+
+a { color: var(--acento); text-decoration: none; }
+a:hover { color: var(--acento-2); }
+:focus-visible { outline: 2px solid var(--hielo); outline-offset: 3px; border-radius: 2px; }
+
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -.01em; line-height: 1.2; margin: 0; }
+p { margin: 0; }
+p + p { margin-top: .65em; }
+strong, b { font-weight: 600; }
+em, i { font-style: italic; }
+code { font-family: var(--f-mono); font-size: .86em; background: var(--noche-3); padding: .06em .35em; }
+kbd {
+  font-family: var(--f-mono);
+  letter-spacing: .12em;
+  font-size: .74em;
+  border: 1px solid var(--filete);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 0 .38em;
+  background: var(--noche-2);
+  text-transform: uppercase;
+}
+
+[id] { scroll-margin-top: calc(var(--cab-alto) + 22px); }
+[hidden] { display: none !important; }
+
+.saltar {
+  position: absolute; left: -999px; top: 0;
+  background: var(--crema); color: var(--noche); padding: .4em .8em; z-index: 100;
+}
+.saltar:focus { left: 10px; top: 10px; }
+
+/* ------------------------------------------------------------ rótulos */
+
+/* Etiqueta de póster: mono, mayúsculas, tracking ancho. Se usa en todas partes. */
+.etq {
+  font-family: var(--f-mono);
+  font-variant-numeric: lining-nums;
+  letter-spacing: .12em;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--crema-2);
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.muted { color: var(--crema-3); }
+.marca-estudio { color: var(--lila); border-bottom: var(--filete-ancho) solid color-mix(in srgb, var(--lila) 55%, transparent); }
+
+/* El separador entre secciones: dos filetes y un cuadrado cian al medio. */
+.floron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  height: 8px;
+  margin: 2.4rem auto;
+  background: linear-gradient(var(--acento), var(--acento)) center / 7px 7px no-repeat;
+  user-select: none;
+}
+.floron::before, .floron::after {
+  content: '';
+  width: 4.5rem;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--linea));
+}
+.floron::after { background: linear-gradient(90deg, var(--linea), transparent); }
+
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; fill: currentColor; flex: none; }
+.ico-trazo { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ------------------------------------------------------------ cabecera corrida */
+
+#cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--cab-alto);
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0 clamp(14px, 3vw, 34px);
+  background: color-mix(in srgb, var(--noche) 96%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--filete);
+}
+
+.cab-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--crema);
+  white-space: nowrap;
+  flex: none;
+}
+.cab-marca:hover { color: var(--crema); }
+.cab-emblema { width: 30px; height: 30px; color: var(--acento); flex: none; }
+.cab-marca-txt {
+  letter-spacing: .12em;
+  font-size: .84rem;
+  font-weight: 500;
+  font-family: var(--f-mono);
+  text-transform: uppercase;
+}
+.cab-marca-sub { color: var(--acento); }
+
+.cab-corrida {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-style: normal;
+  color: var(--crema-2);
+  font-size: 1.02rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cab-nav { display: flex; align-items: center; gap: .3rem; flex: none; }
+.cab-nav a {
+  position: relative;
+  color: var(--crema-2);
+  letter-spacing: .14em;
+  font-size: .78rem;
+  padding: .45rem .7rem;
+  border: var(--filete-ancho) solid transparent;
+  white-space: nowrap;
+  font-family: var(--f-mono);
+  text-transform: uppercase;
+}
+.cab-nav a:hover { color: var(--crema); }
+.cab-nav a.activa { color: var(--acento); border-color: var(--linea); }
+
+.cab-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font: inherit;
+  letter-spacing: .12em;
+  font-size: .82rem;
+  color: var(--crema-2);
+  background: none;
+  border: var(--filete-ancho) solid var(--linea);
+  border-radius: 0;
+  padding: .45rem .8rem;
+  cursor: pointer;
+  flex: none;
+  transition: color .2s, border-color .2s, background .2s;
+  font-family: var(--f-mono);
+  text-transform: uppercase;
+}
+.cab-boton:hover { color: var(--sobre-acento); background: var(--acento); border-color: var(--acento); }
+.cab-boton[aria-expanded="true"] { color: var(--sobre-acento); border-color: var(--acento); background: var(--acento); }
+.cab-tema { padding: 0 .55rem; font-size: 1.05rem; }
+/* Los tres botones de la cabecera, de la misma altura (y cuadrados si no llevan texto). */
+.cab-boton { min-height: 2.4rem; }
+.cab-tema, .cab-sonido-btn { min-width: 2.4rem; justify-content: center; }
+
+/* El sonido (js/sonido/mando.js): tres estados —Sonido, Efectos, Silencio—
+   y cuatro barras que son el espectro de la salida, de grave a agudo. El
+   volumen sale debajo, como un panel, para no empujar la cabecera: con el
+   ratón encima o con el foco del teclado (no tras un clic, que lo dejaría
+   colgando). Sin ratón no hace falta: el teléfono tiene sus botones. */
+.cab-sonido { position: relative; display: inline-flex; flex: none; }
+.cab-sonido-btn { gap: .55rem; }
+.barras { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
+.barra {
+  display: block;
+  width: 3px;
+  height: 13px;
+  background: var(--acento);
+  transform-origin: bottom;
+  transform: scaleY(.18);
+  transition: transform .08s linear;
+}
+.cab-sonido-btn:hover .barra { background: var(--sobre-acento); }
+.cab-sonido-btn.sin-ambiente .barra:nth-child(n+3) { opacity: .4; }
+.cab-sonido-btn.mudo { color: var(--crema-3); }
+.cab-sonido-btn.mudo .barra { background: var(--crema-3); transform: scaleY(.12) !important; }
+.cab-sonido-btn.mudo:hover .barra { background: var(--sobre-acento); }
+.cab-volumen {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 41;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .6rem .75rem;
+  background: var(--noche-2);
+  border: var(--filete-ancho) solid var(--linea);
+  box-shadow: var(--sombra);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .18s, transform .18s, visibility 0s .18s;
+}
+/* El puente: bajar el ratón del botón al panel no apaga el hover. */
+.cab-volumen::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+.cab-sonido:hover .cab-volumen,
+.cab-sonido:has(:focus-visible) .cab-volumen { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .18s; }
+.cab-volumen-etq {
+  font-family: var(--f-mono);
+  font-size: .7rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--crema-2);
+}
+.cab-volumen input { width: 112px; accent-color: var(--acento); }
+@media (hover: none) { .cab-volumen { display: none; } }
+
+/* ------------------------------------------------------------ el índice (tabla de contenidos) */
+
+.indice {
+  position: fixed;
+  inset: var(--cab-alto) 0 0 0;
+  z-index: 39;
+  background: color-mix(in srgb, var(--noche) 97%, transparent);
+  overflow-y: auto;
+  animation: aparecer .22s ease-out;
+}
+.indice-in {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2.2rem clamp(16px, 4vw, 40px) 4rem;
+}
+.indice-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.6rem; }
+.indice-tit {
+  font-family: var(--f-display);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 2.6rem;
+  color: var(--crema);
+}
+.indice-cerrar { font-size: .98rem; }
+.indice-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.2rem; }
+.indice-grupo { margin-bottom: 1.8rem; break-inside: avoid; }
+.indice-grupo-tit {
+  display: block;
+  letter-spacing: .12em;
+  color: var(--hielo-texto);
+  font-size: .82rem;
+  border-bottom: 1px solid var(--linea);
+  padding-bottom: .2rem;
+  margin-bottom: .45rem;
+  font-family: var(--f-mono);
+  text-transform: uppercase;
+}
+.indice-lista { list-style: none; margin: 0; padding: 0; }
+.indice-item a {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  color: var(--crema);
+  padding: .14rem 0;
+}
+.indice-item a:hover { color: var(--acento); }
+.indice-num { color: var(--acento); min-width: 2.4rem; font-family: var(--f-mono); font-size: .84em; }
+.indice-txt { min-width: 0; }
+.indice-guia { flex: 1; border-bottom: 1px dotted var(--filete); transform: translateY(-.28em); min-width: 1rem; }
+.indice-pag { color: var(--crema-3); font-variant-numeric: lining-nums tabular-nums; font-size: .92em; white-space: nowrap; }
+
+body.indice-abierto { overflow: hidden; }
+
+/* ------------------------------------------------------------ la vista */
+
+#view { flex: 1; outline: none; padding: 2.4rem clamp(16px, 4vw, 44px) 5rem; }
+body.en-portada #view { padding-top: 0; }
+#view.entrando { animation: pasarPagina .38s cubic-bezier(.2, .7, .2, 1); }
+
+@keyframes pasarPagina {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+.pagina { max-width: var(--ancho); margin: 0 auto; }
+.pagina-media { max-width: 52rem; margin: 0 auto; }
+
+/* La portadilla de cada pantalla: sobretítulo en mono, título grande en Righteous, bajada. */
+.cab-pagina { max-width: 46rem; margin: 1rem auto 2.6rem; text-align: center; }
+.cab-pagina .sobre { display: block; color: var(--hielo-texto); margin-bottom: .55rem; }
+.titulo-display {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  line-height: .98;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.bajada { color: var(--crema-2); margin-top: 1rem; font-size: 1.06rem; }
+.bajada a { border-bottom: 1px solid var(--linea); }
+
+.h-seccion {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 1.85rem;
+  margin: 3rem 0 1.1rem;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--linea);
+}
+/* Los números van en mono negrita: en Righteous la I romana es un palo y se lee «|». */
+.h-seccion-num { color: var(--acento); font-family: var(--f-mono); font-weight: 700; font-size: .82em; }
+
+/* ------------------------------------------------------------ botones */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  font: inherit;
+  letter-spacing: .12em;
+  font-size: .81rem;
+  line-height: 1.2;
+  color: var(--crema);
+  background: transparent;
+  border: var(--filete-ancho) solid var(--linea);
+  border-radius: 0;
+  padding: .62rem 1.05rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+  font-family: var(--f-mono);
+  text-transform: uppercase;
+}
+.btn:hover { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+.btn:active { transform: translateY(1px); }
+.btn.lleno { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+.btn.lleno:hover { background: var(--acento-2); border-color: var(--acento-2); color: var(--sobre-acento); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+
+/* ------------------------------------------------------------ chips y referencias */
+
+/* inline-block, no flex: con flex se pierden los espacios junto a las fórmulas. */
+.chip {
+  display: inline-block;
+  font-variant-numeric: lining-nums;
+  letter-spacing: .06em;
+  font-size: .74rem;
+  line-height: 1.3;
+  color: var(--crema);
+  border: 1px solid var(--linea);
+  border-radius: 0;
+  padding: .2rem .55rem;
+  margin: .14rem .3rem .14rem 0;
+  background: var(--acento-velo);
+  transition: background .18s, border-color .18s;
+  white-space: nowrap;
+  font-family: var(--f-mono);
+  text-transform: uppercase;
+}
+.chip:hover { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+.chip-mini { font-size: .68rem; padding: .1rem .45rem; color: var(--crema-2); border-color: var(--filete); background: none; }
+.chip-parte { color: var(--crema-2); border-color: var(--filete); letter-spacing: 0; font-size: .95rem; white-space: normal; text-transform: none; font-family: var(--f-texto); }
+.chip-estudio { color: var(--lila); border-color: color-mix(in srgb, var(--lila) 35%, transparent); }
+.chip-estudio:hover { background: var(--lila); color: var(--sobre-acento); border-color: var(--lila); }
+.chip-fig { color: var(--lila); border-style: dashed; border-color: color-mix(in srgb, var(--lila) 45%, transparent); }
+.chip-caja { color: var(--hielo-texto); border-color: var(--linea); }
+.chip-caja:hover { background: var(--hielo); color: var(--sobre-panel); border-color: var(--hielo); }
+.chip-ubic { font-style: normal; letter-spacing: 0; color: var(--crema-3); margin-left: .25rem; text-transform: none; font-family: var(--f-texto); }
+
+/* [[prop-ck|…]] dentro del texto: cian, con su subrayado. */
+a.xref {
+  color: var(--acento);
+  border-bottom: 1px solid color-mix(in srgb, var(--acento) 45%, transparent);
+  transition: border-color .15s, background .15s;
+}
+a.xref:hover { color: var(--acento-2); border-bottom-color: var(--acento-2); background: var(--acento-velo); }
+a.xref-ej { color: var(--lila); border-bottom-color: color-mix(in srgb, var(--lila) 55%, transparent); }
+a.xref-ej:hover { background: var(--lila-velo); }
+a.xref-caja { color: var(--hielo-texto); border-bottom-color: var(--linea); }
+
+/* La tarjeta flotante con el enunciado (vista previa de una referencia). */
+.previa {
+  position: fixed;
+  z-index: 60;
+  width: min(30rem, calc(100vw - 24px));
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: .9rem 1.1rem 1rem;
+  font-size: .95rem;
+  pointer-events: none;
+  animation: aparecer .16s ease-out;
+}
+.previa-cab { display: flex; justify-content: space-between; gap: .8rem; align-items: baseline; margin-bottom: .45rem; }
+.previa-rot { color: var(--acento); letter-spacing: .12em; font-family: var(--f-mono); text-transform: uppercase; font-size: .78em; }
+.previa-nom { font-style: normal; color: var(--crema-2); text-align: right; }
+
+/* ------------------------------------------------------------ MathJax */
+
+mjx-container { color: inherit; }
+mjx-container[display="true"] {
+  min-width: 0 !important;
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: .65em 0 !important;
+  padding: 2px 0;
+  max-width: 100%;
+}
+mjx-container { max-width: 100%; }
+mjx-container[jax="SVG"] > svg { overflow: visible; }
+/* La copia MathML para lectores de pantalla va oculta con clip, pero se
+   maqueta con las fuentes del sistema, puede salir más ancha que el SVG y
+   Chromium la cuenta en el ancho de la página: a 390 px hacía desbordar
+   párrafos que se veían bien. Se lee igual con el ancho acotado. */
+mjx-container mjx-assistive-mml { max-width: 100% !important; }
+
+/* ------------------------------------------------------------ destello al llegar a un ancla */
+
+.destello { animation: destello 2.2s ease-out; }
+@keyframes destello {
+  0%   { box-shadow: 0 0 0 0 rgba(79, 211, 238, 0); background-color: var(--hielo-velo); }
+  25%  { box-shadow: 0 0 0 6px rgba(79, 211, 238, .28); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 211, 238, 0); }
+}
+
+/* ------------------------------------------------------------ «esto no existe» */
+
+.vacio { max-width: 34rem; margin: 3rem auto; text-align: center; }
+.vacio-emblema { width: 92px; height: 92px; color: var(--hielo); margin: 0 auto 1.2rem; display: block; }
+.vacio h1 { font-family: var(--f-display); font-style: normal; font-weight: 400; font-size: 2.4rem; margin-bottom: .6rem; }
+.vacio-acciones { display: flex; gap: .7rem; justify-content: center; margin-top: 1.6rem; flex-wrap: wrap; }
+.error-pila { text-align: left; font-size: .75rem; overflow: auto; background: var(--noche-2); padding: .8rem; }
+
+/* ------------------------------------------------------------ colofón */
+
+#colofon {
+  border-top: 1px solid var(--filete-2);
+  padding: 2.2rem clamp(16px, 4vw, 44px) 2.6rem;
+  color: var(--crema-3);
+  font-size: .92rem;
+}
+.colofon-in { max-width: 46rem; margin: 0 auto; text-align: center; }
+.colofon-emblema { width: 34px; height: 34px; color: var(--hielo); display: block; margin: 0 auto .7rem; }
+.colofon-txt { font-style: normal; }
+.colofon-txt + .colofon-txt { margin-top: .35rem; }
+body.en-portada #colofon { border-top: none; }
+
+/* ------------------------------------------------------------ pantallas medianas y chicas */
+
+/* La cabecera se va aligerando: primero la línea corrida, luego el nombre
+   del botón de sonido, luego el de la marca (queda el emblema) y, al final,
+   las pestañas (queda el Índice). pruebas/navegador.cjs la mide de 1440 a
+   360 px. */
+@media (max-width: 1500px) {
+  .cab-corrida { display: none; }
+  .cab-nav { margin-left: auto; }
+}
+@media (max-width: 1380px) {
+  .cab-sonido-txt { display: none; }
+}
+@media (max-width: 1180px) and (min-width: 961px) {
+  .cab-marca-txt { display: none; }
+}
+@media (max-width: 960px) {
+  .cab-nav { display: none; }
+  .cab-indice { margin-left: auto; }
+}
+@media (max-width: 860px) {
+  .indice-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .cab-marca-med { display: none; }
+  #cabecera { gap: .7rem; }
+}
+@media (max-width: 430px) {
+  .cab-marca-sub { display: none; }
+}
+@media (max-width: 420px) {
+  #cabecera { gap: .7rem; }
+  .cab-marca { flex: 0 1 auto; min-width: 0; gap: .45rem; }
+  .cab-marca-txt { letter-spacing: .07em; overflow: hidden; text-overflow: ellipsis; }
+  #view { padding-top: 1.6rem; }
+  .h-seccion { font-size: 1.4rem; flex-wrap: wrap; gap: .1rem .6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  #cabecera, #colofon, .indice, .previa { display: none !important; }
+  body { background: #fff; color: #000; }
+  body::before { display: none; }
+  details { display: block; }
+  details > summary { display: none; }
+}
+
+/* Una fórmula y su puntuación no se separan (math.js las junta en .nw);
+   una fórmula en línea más ancha que su columna pasa a bloque desplazable. */
+.nw { white-space: nowrap; }
+mjx-container.mjx-ancha { display: block; overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 3px 0; }
+
+/* Ganchos que las vistas usan para enganchar comportamiento (botones,
+   contenedores): sin estilo propio más allá de lo que heredan. */
+.f-planas, .f-saltos, .mapa-flechas, .mapa-nodos, .dia-cuerpo, .fe-cuerpo, .libro-txt, .nota-cuerpo, .f-con-md { min-width: 0; }
+.f-hot .ico, .sim-comenzar .ico, .libro-acc .ico { font-size: .95em; }
+.f-tapar, .sim-entregar, .sim-otra, .sim-comenzar { white-space: nowrap; }
+.emb-formas { vector-effect: non-scaling-stroke; }
+.nota-m.tono-idea, .nota-m.tono-obs { color: var(--lila); }
+.simulacro.modo-libre, .simulacro.modo-prueba, .simulacro.modo-entregado { position: relative; }
+
+/* ============================================================
+   Lo nuevo de esta página: el marcador, los avisos y la cabecera ante
+   un jefe.
+   ============================================================ */
+
+/* El marcador de la cabecera: rango, XP y la barra hacia el próximo rango. */
+.cab-marcador {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  flex: none;
+  color: var(--crema-2);
+  padding: .3rem .6rem;
+  border: var(--filete-ancho) solid color-mix(in srgb, var(--oro) 45%, transparent);
+  min-height: 2.4rem;
+  font-family: var(--f-mono);
+  font-size: .74rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: background .2s, border-color .2s;
+}
+.cab-marcador:hover { color: var(--crema); background: var(--oro-velo); border-color: var(--oro); }
+.mc-rango { color: var(--oro); white-space: nowrap; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+.mc-xp { white-space: nowrap; }
+.mc-num { color: var(--crema); font-weight: 700; }
+.mc-barra { display: block; width: 46px; height: 4px; background: var(--filete); position: relative; overflow: hidden; }
+.mc-barra i { position: absolute; inset: 0; background: var(--oro); transform-origin: left; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+
+/* Ante un jefe la cabecera se enciende en rosa (y la música acelera). */
+body.ante-jefe #cabecera { border-bottom-color: color-mix(in srgb, var(--alerta) 55%, transparent); }
+body.ante-jefe { background-image: radial-gradient(ellipse 80% 60% at 100% 0%, var(--alerta-velo), transparent 60%); }
+
+/* Los avisos: entran por la esquina y se van solos. */
+.avisos {
+  position: fixed;
+  right: clamp(10px, 2.5vw, 26px);
+  top: calc(var(--cab-alto) + 12px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .5rem;
+  pointer-events: none;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 9rem;
+  max-width: min(22rem, calc(100vw - 24px));
+  padding: .55rem .85rem;
+  background: var(--noche-2);
+  border: var(--filete-ancho) solid var(--linea);
+  box-shadow: var(--sombra);
+  animation: avisoEntra .38s cubic-bezier(.2, .9, .3, 1.25) both;
+}
+.aviso.saliendo { animation: avisoSale .4s ease-in both; }
+.aviso-ico { width: 1.35rem; height: 1.35rem; flex: none; color: var(--oro); }
+.aviso-txt { display: flex; flex-direction: column; min-width: 0; }
+.aviso-tit { font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--crema); }
+.aviso-sub { color: var(--crema-2); font-size: .92rem; line-height: 1.3; }
+.aviso-xp { border-color: var(--oro); padding: .35rem .8rem; min-width: 0; }
+.aviso-xp .aviso-tit { color: var(--oro); font-size: 1rem; font-weight: 700; }
+.aviso-nivel, .aviso-logro, .aviso-rango { border-color: var(--oro); background: color-mix(in srgb, var(--oro) 10%, var(--noche-2)); }
+.aviso-jefe { border-color: var(--alerta); background: color-mix(in srgb, var(--alerta) 10%, var(--noche-2)); }
+.aviso-jefe .aviso-ico { color: var(--alerta); }
+@keyframes avisoEntra { from { opacity: 0; transform: translateX(30px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes avisoSale { to { opacity: 0; transform: translateY(-8px); } }
+
+a.xref-nivel { color: var(--acento); border-bottom-style: dashed; }
+a.xref-jefe { color: var(--alerta); border-bottom-color: color-mix(in srgb, var(--alerta) 50%, transparent); }
+a.xref-jefe:hover { color: var(--alerta); background: var(--alerta-velo); border-bottom-color: var(--alerta); }
+
+.chip-control { color: var(--oro); border-color: color-mix(in srgb, var(--oro) 55%, transparent); background: var(--oro-velo); }
+.chip-control:hover { background: var(--oro); color: var(--sobre-acento); border-color: var(--oro); }
+.chip-rincon { color: var(--crema-2); }
+.btn .ico { font-size: 1.05em; }
+
+/* Las estrellas (niveles, logros). */
+.est { display: inline-flex; color: var(--filete); }
+.est .ico { width: 1.05em; height: 1.05em; }
+.est.on { color: var(--oro); }
+
+@media (max-width: 1360px) { .mc-barra { display: none; } }
+@media (max-width: 1180px) { .mc-rango { display: none; } }
+@media (max-width: 520px) { .cab-marcador { padding: .25rem .45rem; gap: .3rem; } }
+/* En el teléfono la marca queda en el emblema: el marcador y los botones necesitan el sitio. */
+@media (max-width: 430px) { .cab-marca-txt { display: none; } }

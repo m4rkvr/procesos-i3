@@ -1,0 +1,10 @@
+# Cabeceras HTTP del sitio publicado (las lee Cloudflare Pages).
+# Formato: una ruta, y debajo las cabeceras indentadas con dos espacios.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# MathJax (2 MB) y las fuentes no cambian nunca: un año de caché.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,6 @@
+# Lo que genera build.sh
+dist/
+# Capturas de las pruebas
+pruebas/capturas/
+__pycache__/
+.claude/settings.local.json
