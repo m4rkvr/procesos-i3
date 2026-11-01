@@ -10,7 +10,7 @@
    ============================================================ */
 
 import { mdInline, tipografiar } from '../math.js';
-import { NIVELES, nivel, retosDe, DESAFIOS, MAPA, href, nombreNodo } from '../../content/index.js';
+import { nivel, nivelesDe, retosDe, DESAFIOS, MAPA, href, nombreNodo, rotuloNivel, mundo } from '../../content/index.js';
 import { bloqueHTML } from './bloques.js';
 import { montarFiguras } from '../viz/figuras.js';
 import { montarMusica } from './musica.js';
@@ -35,7 +35,7 @@ function progresoHTML(n) {
 
 function siguienteNodo(id) {
   const i = MAPA.findIndex(m => m.id === id);
-  return i >= 0 && i + 1 < MAPA.length ? MAPA[i + 1] : null;
+  return i >= 0 && i + 1 < MAPA.length && MAPA[i + 1].mundo === MAPA[i].mundo ? MAPA[i + 1] : null;
 }
 
 function salidaHTML(n) {
@@ -48,20 +48,22 @@ function salidaHTML(n) {
     </div>`;
   }
   return `<div class="nv-salida abierta" data-salida>
-    <span class="nv-salida-etq">Estado ${n.num} completo · ${ESTRELLAS(est)}</span>
+    <span class="nv-salida-etq">${rotuloNivel(n)} completo · ${ESTRELLAS(est)}</span>
     ${sig ? `<a class="btn lleno nv-salida-btn" href="${href(sig)}">Saltar a «${mdInline(nombreNodo(sig))}» →</a>` : ''}
-    <a class="btn" href="#/mapa">Volver al mapa</a>
+    <a class="btn" href="#/mapa/${n.mundo}">Volver al mapa</a>
   </div>`;
 }
 
 export function vistaNivel(host, id, ancla) {
   const n = nivel(id);
   if (!n) return noEncontrado(host, { que: 'Este estado no existe', volver: '#/mapa', volverTxt: 'Ir al mapa' });
-  titular(`Estado ${n.num} · ${n.titulo}`, `Estado ${n.num} · ${n.titulo}`);
+  const M = mundo(n.mundo);
+  titular(`${rotuloNivel(n)} · ${n.titulo}`, `${rotuloNivel(n)} · ${n.titulo}`);
   P.visitar(n.id);
 
-  const i = NIVELES.indexOf(n);
-  const ant = NIVELES[i - 1], sig = NIVELES[i + 1];
+  const delMundo = nivelesDe(n.mundo);
+  const i = delMundo.indexOf(n);
+  const ant = delMundo[i - 1], sig = delMundo[i + 1];
   const ctx = { n: 0 };
   const retos = retosDe(n);
 
@@ -69,16 +71,17 @@ export function vistaNivel(host, id, ancla) {
   <article class="capitulo nivel">
     <header class="cap-cab">
       <div class="nv-cab-fila">
-        <div class="nv-numero" aria-hidden="true"><span class="nv-numero-etq">Estado</span><span class="nv-numero-n">${n.num}</span></div>
+        <div class="nv-numero" aria-hidden="true"><span class="nv-numero-etq">${M.unidad}</span><span class="nv-numero-n">${n.num}</span></div>
         <div class="cap-vineta">${vineta(n.vineta)}</div>
       </div>
-      <a class="cap-miga etq" href="#/mapa">${icono('mapa')} Mapa · estado ${n.num} de ${NIVELES.length - 1}</a>
+      <a class="cap-miga etq" href="#/mapa/${n.mundo}">${icono('mapa')} ${M.nombre} · ${M.unidad.toLowerCase()} ${n.num} de ${delMundo.length - 1}</a>
       <h1 class="cap-titulo">${mdInline(n.titulo)}</h1>
       <p class="cap-bajada">${mdInline(n.bajada)}</p>
       <div class="nv-chips">
-        <span class="chip chip-mini">Apunte ${n.apunte}</span>
+        ${n.apunte && n.apunte !== '—' ? `<span class="chip chip-mini">Apunte ${mdInline(n.apunte)}</span>` : ''}
         ${n.rincon && n.rincon !== '—' ? `<span class="chip chip-mini chip-rincon">Rincón ${mdInline(n.rincon)}</span>` : ''}
-        ${n.control ? '<span class="chip chip-control">Entra en el Control 3</span>' : '<span class="chip chip-mini">Para la I3</span>'}
+        ${n.control ? '<span class="chip chip-control">Entra en el Control 3</span>'
+          : M.fecha ? `<span class="chip chip-control">${n.extra ? 'Extra · ' : ''}${M.sigue ? 'Historia previa · ' : ''}I3 · ${M.fechaCorta}</span>` : '<span class="chip chip-mini">Para la I3</span>'}
       </div>
       ${progresoHTML(n)}
     </header>
@@ -89,9 +92,9 @@ export function vistaNivel(host, id, ancla) {
 
     ${salidaHTML(n)}
 
-    <nav class="cap-nav" aria-label="Estados vecinos">
-      ${ant ? `<a class="cap-nav-a ant" href="#/nivel/${ant.id}"><span class="etq">← Estado ${ant.num}</span><span class="cap-nav-tit">${mdInline(ant.titulo)}</span></a>` : '<span></span>'}
-      ${sig ? `<a class="cap-nav-a sig" href="#/nivel/${sig.id}"><span class="etq">Estado ${sig.num} →</span><span class="cap-nav-tit">${mdInline(sig.titulo)}</span></a>` : '<span></span>'}
+    <nav class="cap-nav" aria-label="Niveles vecinos">
+      ${ant ? `<a class="cap-nav-a ant" href="#/nivel/${ant.id}"><span class="etq">← ${rotuloNivel(ant)}</span><span class="cap-nav-tit">${mdInline(ant.titulo)}</span></a>` : '<span></span>'}
+      ${sig ? `<a class="cap-nav-a sig" href="#/nivel/${sig.id}"><span class="etq">${rotuloNivel(sig)} →</span><span class="cap-nav-tit">${mdInline(sig.titulo)}</span></a>` : '<span></span>'}
     </nav>
   </article>`;
 

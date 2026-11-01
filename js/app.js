@@ -17,7 +17,10 @@
 
 import * as router from './router.js';
 import { tipografiar } from './math.js';
-import { REFS } from '../content/index.js';
+import { REFS, nivel, jefe, mundoDeNodo } from '../content/index.js';
+import { esMundo } from '../content/mundos.js';
+import { minijuego } from '../content/minijuegos.js';
+import * as P from './juego/progreso.js';
 import { emblema, icono } from './views/ornamentos.js';
 import { indiceHTML } from './views/indice.js';
 import { activarPrevias } from './views/previa.js';
@@ -86,9 +89,25 @@ function abrirIndice(abrir, sonar = true) {
 
 const PESTANA = { nivel: 'mapa', jefe: 'jefes' };
 
+/**
+ * El mundo de la ruta: decide el acento (cian en la cadena, verde en el
+ * mercado, naranja en la mesa de riesgo). Un nivel o un jefe dicen el suyo; el mapa, el que pide o el
+ * del último nodo visitado; una máquina del arcade, el de la máquina.
+ */
+export function mundoDeRuta(partes) {
+  const [a, b] = partes;
+  if (a === 'nivel') { const n = nivel(b); return n ? n.mundo : 'cadena'; }
+  if (a === 'jefe') { const j = jefe(b); return j ? j.mundo : 'cadena'; }
+  if (a === 'mapa') return esMundo(b) ? b : mundoDeNodo(P.partida().ultimo);
+  if (a === 'relampago') return esMundo(b) ? b : 'cadena';
+  if (a === 'arcade' && b) { const m = minijuego(b); return m ? m.mundo : 'cadena'; }
+  return 'cadena';
+}
+
 function marcarActiva() {
   const h = location.hash.split('?')[0] || '#/';
   const partes = h.replace(/^#\/?/, '').split('/');
+  document.documentElement.setAttribute('data-mundo', mundoDeRuta(partes));
   document.body.classList.toggle('en-portada', h === '#/' || h === '#');
   document.body.classList.toggle('ante-jefe', partes[0] === 'jefe');
   document.body.classList.toggle('en-arcade', partes[0] === 'arcade');
@@ -124,6 +143,7 @@ function montar(fn) {
 /* `/` VA LA PRIMERA: es la red del router. */
 router.ruta('/',                       montar(vistaPortada));
 router.ruta('/mapa',                   montar(v => vistaMapa(v)));
+router.ruta('/mapa/:mundo',            montar((v, a) => vistaMapa(v, a.mundo)));
 router.ruta('/nivel/:id',              montar((v, a) => vistaNivel(v, a.id)));
 router.ruta('/nivel/:id/:ancla',       montar((v, a) => vistaNivel(v, a.id, a.ancla)));
 router.ruta('/jefes',                  montar(v => vistaJefes(v)));
@@ -132,6 +152,7 @@ router.ruta('/jefe/:id/:ancla',        montar((v, a) => vistaJefe(v, a.id, a.anc
 router.ruta('/formulario',             montar(v => vistaFormulario(v)));
 router.ruta('/formulario/:id',         montar((v, a) => vistaFormulario(v, a.id)));
 router.ruta('/relampago',              montar(v => vistaRelampago(v)));
+router.ruta('/relampago/:mundo',       montar((v, a) => vistaRelampago(v, esMundo(a.mundo) ? a.mundo : 'cadena')));
 router.ruta('/logros',                 montar(v => vistaLogros(v)));
 router.ruta('/arcade',                 montar(v => vistaArcade(v)));
 router.ruta('/arcade/:id',             montar((v, a) => vistaMaquina(v, a.id)));

@@ -6,7 +6,8 @@
    Es un analizador descendente recursivo pequeño y SEGURO (nunca usa
    eval): números con coma o punto, + − * / ^, paréntesis, la constante
    e, y las funciones exp, ln y raiz/sqrt. La multiplicación puede ir
-   implícita: «2e», «2(1/3)», «(1/2)(2/3)».
+   implícita: «2e», «2(1/3)», «(1/2)(2/3)». Y el factorial de un entero
+   (hasta 170), para las Poisson: «e^-2·2^3/3!».
 
    No hay notación científica a propósito: «1e-3» se lee 1·e − 3, porque
    en este curso la «e» es la de Euler, no la de la calculadora.
@@ -38,7 +39,7 @@ function fichas(s) {
       else if (w.startsWith('e') && FUNCIONES[w.slice(1)]) { t.push({ k: 'n', v: Math.E }); t.push({ k: 'f', v: FUNCIONES[w.slice(1)] }); }
       else return null;
       i = j;
-    } else if ('+-*/^()'.includes(c)) {
+    } else if ('+-*/^()!'.includes(c)) {
       t.push({ k: c });
       i++;
     } else return null;
@@ -79,11 +80,22 @@ export function leerNumero(texto) {
     if (toma('+')) return unario();
     return potencia();
   }
-  /* potencia := primario ('^' unario)?   (a la derecha: 2^3^2 = 2^9) */
+  /* potencia := postfijo ('^' unario)?   (a la derecha: 2^3^2 = 2^9) */
   function potencia() {
-    const b = primario();
+    const b = postfijo();
     if (toma('^')) return Math.pow(b, unario());
     return b;
+  }
+  /* postfijo := primario '!'*   (solo enteros 0..170: «3!» = 6) */
+  function postfijo() {
+    let v = primario();
+    while (toma('!')) {
+      if (!(Number.isInteger(v) && v >= 0 && v <= 170)) throw new Error('!');
+      let f = 1;
+      for (let k = 2; k <= v; k++) f *= k;
+      v = f;
+    }
+    return v;
   }
   function primario() {
     const f = mira();

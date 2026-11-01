@@ -58,7 +58,29 @@ export const R_ACORDES = [
 ];
 
 /** Cuánto aceleran las tasas en cada zona (multiplica a v_i y a la tasa de campanas). */
-export const ZONAS = { calma: 1, mapa: 1, jefe: 2, arcade: 1.5 };
+export const ZONAS = { calma: 1, mapa: 1, jefe: 2, arcade: 1.5, mercado: 1, riesgo: 1 };
+
+/**
+ * En la MESA DE RIESGO (la I3) la música tiene un RÉGIMEN, una cadena de
+ * Markov de dos estados (Rincón, Ej. 5.3): calma ↔ volátil. En calma se
+ * queda un exp de media 40 s; en volátil, uno de media 15 s. En volátil,
+ * los acordes y las campanas van ×1,8. A la larga, la música pasa
+ * π_volátil = 15/55 ≈ 27 % del tiempo agitada.
+ */
+export const REGIMEN = { mediaCalma: 40, mediaVolatil: 15, factorVolatil: 1.8 };
+
+/**
+ * En el MUNDO DEL MERCADO las campanas son un Poisson NO HOMOGÉNEO (tick 6):
+ * su intensidad relativa dibuja la U de una sesión de bolsa cada 2 minutos
+ * (2 al «abrir» y al «cerrar», 0,35 a «mediodía»; media 0,9). Se simula
+ * por adelgazamiento: candidatas a la tasa máxima, cada una aceptada con
+ * probabilidad intensidad/máximo.
+ */
+export const SESION_MUSICAL = 120, MAX_MERCADO = 2;
+export function intensidadMercado(t) {
+  const x = ((t % SESION_MUSICAL) - SESION_MUSICAL / 2) / (SESION_MUSICAL / 2);
+  return 0.35 + 1.65 * x * x;
+}
 
 /** Las zonas que laten, y a cuántos golpes por minuto. */
 export const LATIDO = { jefe: 76, arcade: 100 };
@@ -251,6 +273,8 @@ export function crearAmbiente({ semilla = 1, zona: zonaInicial = 'calma' } = {})
     sigCampana: t0 + 2 + expo(TASA_CAMPANAS),
     sigSenal: t0 + 20 + expo(1 / 55),
     sigLatido: Infinity,
+    regimen: 'calma',
+    sigRegimen: t0 + expo(1 / REGIMEN.mediaCalma),
     hasta: t0,
     historia: [],                                        // { t, k, dura }: los acordes que sonaron
     n: { acordes: 0, campanas: 0, senales: 0, latidos: 0 }
@@ -258,7 +282,12 @@ export function crearAmbiente({ semilla = 1, zona: zonaInicial = 'calma' } = {})
 
   function programar(a0, a1) {
     const ahora = ctx.currentTime;
-    const f = ZONAS[zona] || 1;
+    /* El régimen de la mesa de riesgo cambia aunque no se esté en ella (la cadena corre siempre). */
+    while (A.sigRegimen < a1) {
+      A.regimen = A.regimen === 'calma' ? 'volatil' : 'calma';
+      A.sigRegimen += expo(1 / (A.regimen === 'calma' ? REGIMEN.mediaCalma : REGIMEN.mediaVolatil));
+    }
+    const f = (ZONAS[zona] || 1) * (zona === 'riesgo' && A.regimen === 'volatil' ? REGIMEN.factorVolatil : 1);
     while (A.sigAcorde < a1) {
       const T = Math.max(A.sigAcorde, ahora);
       /* El primero entra en el que salió al azar; los siguientes, según r_ij. */
@@ -275,17 +304,20 @@ export function crearAmbiente({ semilla = 1, zona: zonaInicial = 'calma' } = {})
       A.n.acordes++;
       A.sigAcorde = T + dura;
     }
+    const mercado = zona === 'mercado';
     while (A.sigCampana < a1) {
       const t = Math.max(A.sigCampana, ahora);
-      const pico = NIVEL.campana * (0.6 + 0.6 * rng());
-      campana(t, pico);
-      A.n.campanas++;
-      if (rng() < 0.22) {
-        campana(t + 0.21, pico * 0.8);
-        campana(t + 0.42, pico * 0.65);
-        A.n.campanas += 2;
+      if (!mercado || rng() < intensidadMercado(t) / MAX_MERCADO) {
+        const pico = NIVEL.campana * (0.6 + 0.6 * rng());
+        campana(t, pico);
+        A.n.campanas++;
+        if (rng() < 0.22) {
+          campana(t + 0.21, pico * 0.8);
+          campana(t + 0.42, pico * 0.65);
+          A.n.campanas += 2;
+        }
       }
-      A.sigCampana = t + expo(TASA_CAMPANAS * f);
+      A.sigCampana = t + expo(TASA_CAMPANAS * (mercado ? MAX_MERCADO : f));
     }
     while (A.sigSenal < a1) {
       senal(Math.max(A.sigSenal, ahora));
@@ -360,7 +392,7 @@ export function crearAmbiente({ semilla = 1, zona: zonaInicial = 'calma' } = {})
     programar, encender, apagar, cadena,
     zona(z) { if (ZONAS[z]) zona = z; return zona; },
     ahora: () => ctx.currentTime,
-    estado: () => ({ fuentes: fuentes.length, hasta: A.hasta, zona, ...A.n })
+    estado: () => ({ fuentes: fuentes.length, hasta: A.hasta, zona, regimen: A.regimen, ...A.n })
   };
 }
 
@@ -395,7 +427,7 @@ export function pararAmbiente(fundido = 1.2) {
   return true;
 }
 
-/** La zona de la página (mando.js, al navegar): 'calma', 'mapa' o 'jefe'. */
+/** La zona de la página (mando.js, al navegar): 'calma', 'mapa', 'jefe', 'arcade' o 'mercado'. */
 export function zona(z) {
   if (!ZONAS[z]) return zonaPedida;
   zonaPedida = z;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiempo continuo · Procesos I3</title>
-<meta name="description" content="Página de estudio gamificada del Control 3 de Procesos Estocásticos (prof. Alfredo Alegría): cadenas de Markov a tiempo continuo en ocho niveles con visualizaciones, desafíos con XP, los ejercicios como jefes por fases, formulario, test relámpago y música generada por una cadena de Markov.">
+<meta name="description" content="Página de estudio gamificada del Control 3 y la I3 de Procesos Estocásticos (prof. Alfredo Alegría): cadenas de Markov a tiempo continuo y el proceso de Poisson contado desde las finanzas, con visualizaciones, desafíos con XP, ejercicios y casos reales como jefes por fases, formulario, test relámpago, arcade y música generada por una cadena de Markov.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0A0E12">
 <link rel="preload" href="vendor/fuentes/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/figuras.css">
 <link rel="stylesheet" href="css/juego.css">
 <link rel="stylesheet" href="css/arcade.css">
+<link rel="stylesheet" href="css/mercado.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230A0E12'/%3E%3Cg fill='none' stroke='%234FD3EE' stroke-width='6'%3E%3Ccircle cx='50' cy='22' r='12'/%3E%3Ccircle cx='24' cy='70' r='12'/%3E%3Ccircle cx='76' cy='70' r='12'/%3E%3Cpath d='M42 34L30 58M36 72H64M70 58L58 34'/%3E%3C/g%3E%3Ccircle cx='50' cy='22' r='5' fill='%23A8F0FF'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -27,7 +28,7 @@
 <header id="cabecera">
   <a class="cab-marca" href="#/" aria-label="Portada">
     <span id="cabEmblema"></span>
-    <span class="cab-marca-txt">Procesos<span class="cab-marca-med"> Estocásticos</span> <span class="cab-marca-sub">· C3</span></span>
+    <span class="cab-marca-txt">Procesos<span class="cab-marca-med"> Estocásticos</span> <span class="cab-marca-sub">· I3</span></span>
   </a>
   <span class="cab-corrida" id="corrida" aria-hidden="true"></span>
   <nav class="cab-nav" aria-label="Secciones">
@@ -57,7 +58,7 @@
   <div class="colofon-in">
     <span id="colofonEmblema"></span>
     <p class="colofon-txt">Compuesto en Space Grotesk, Space Mono y Righteous. Lo del apunte del profesor va en crema; lo que añadimos, en <span class="marca-estudio">lila</span>; lo que se gana, en oro; lo que falla, en rosa.</p>
-    <p class="colofon-txt">La música no es una grabación: la genera, mientras suena, una cadena de Markov a tiempo continuo sobre la pentatónica de Re. El botón de arriba (o la tecla S) la deja en solo efectos o en silencio.</p>
+    <p class="colofon-txt">La música no es una grabación: la genera, mientras suena, una cadena de Markov a tiempo continuo sobre la pentatónica de Re; en el mundo del mercado, sus campanas son un proceso de Poisson no homogéneo con la U de una sesión de bolsa. El botón de arriba (o la tecla S) la deja en solo efectos o en silencio.</p>
     <p class="colofon-txt">Tu partida (XP, estrellas, jefes, logros) se guarda solo en este navegador. Atajos: <kbd>m</kbd> mapa · <kbd>i</kbd> índice · <kbd>s</kbd> sonido.</p>
   </div>
 </footer>

@@ -50,7 +50,7 @@ function emblemaNucleo(cx, cy, R, r, trazo, conParticula = true) {
 }
 
 /** El emblema. `anillo` le pone el aro con la leyenda (portada). */
-export function emblema(clase = '', anillo = false, leyenda = 'PROCESOS ESTOCÁSTICOS · CONTROL III · CADENAS A TIEMPO CONTINUO · MMXXVI · ') {
+export function emblema(clase = '', anillo = false, leyenda = 'PROCESOS ESTOCÁSTICOS · CONTROL III · INTERROGACIÓN III · CADENAS Y POISSON · MMXXVI · ') {
   if (!anillo) {
     return `<svg class="${clase}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">${emblemaNucleo(50, 54, 30, 9, 4.2)}</svg>`;
   }
@@ -158,6 +158,78 @@ const VINETAS = {
       <path class="traza vin-tenue" pathLength="1" d="${escalon(b)}"/>`;
   }
 };
+
+/* ---- Las viñetas del mercado (mundo 2) ---- */
+Object.assign(VINETAS, {
+  /* Tick 0 · La cinta: marcas irregulares y la escalera de N_t encima. */
+  cinta: () => {
+    const W = [22, 34, 40, 71, 98, 104, 133, 160];
+    const esc = [[14, 76]];
+    W.forEach((x, i) => { esc.push([x, 76 - 8 * i]); esc.push([x, 76 - 8 * (i + 1)]); });
+    esc.push([178, 76 - 8 * W.length]);
+    return `<line class="traza vin-eje" pathLength="1" x1="14" y1="100" x2="178" y2="100"/>
+      ${W.map(x => `<line class="traza vin-recta" pathLength="1" x1="${x}" y1="93" x2="${x}" y2="107"/>`).join('')}
+      <path class="traza" pathLength="1" d="${escalon(esc)}"/>`;
+  },
+  /* Tick 1 · Contar es Poisson: barras de una Poisson(3) y sus puntos. */
+  barras: () => {
+    const p = [0.05, 0.15, 0.22, 0.22, 0.17, 0.1, 0.05];
+    return `<line class="traza vin-eje" pathLength="1" x1="14" y1="104" x2="178" y2="104"/>
+      ${p.map((v, i) => `<rect class="traza" pathLength="1" x="${22 + i * 22}" y="${104 - v * 380}" width="14" height="${v * 380}"/>`).join('')}
+      ${p.map((v, i) => `<circle class="vin-p" cx="${29 + i * 22}" cy="${104 - v * 380 - 7}" r="2.4"/>`).join('')}`;
+  },
+  /* Tick 2 · La paradoja: un intervalo largo resaltado y la flecha que cae en él. */
+  parada: () => `
+    <line class="traza vin-eje" pathLength="1" x1="14" y1="70" x2="178" y2="70"/>
+    ${[24, 40, 52, 112, 128, 150, 166].map(x => `<line class="traza vin-recta" pathLength="1" x1="${x}" y1="60" x2="${x}" y2="80"/>`).join('')}
+    <rect class="traza vin-tenue" pathLength="1" x="52" y="56" width="60" height="28"/>
+    <path class="traza" pathLength="1" d="M84 20 L84 50 M78 42 L84 50 L90 42"/>`,
+  /* Tick 3 · Juntar y separar: dos ríos que confluyen. */
+  rios: () => `
+    <path class="traza" pathLength="1" d="M14 28 C70 28 80 60 120 60 L178 60"/>
+    <path class="traza vin-tenue" pathLength="1" d="M14 92 C70 92 80 60 120 60"/>
+    ${[30, 54].map(x => `<circle class="vin-p" cx="${x}" cy="28" r="3"/>`).join('')}
+    ${[40, 64].map(x => `<circle class="vin-p" cx="${x}" cy="92" r="3"/>`).join('')}
+    ${[132, 146, 158, 170].map(x => `<circle class="vin-p" cx="${x}" cy="60" r="3"/>`).join('')}`,
+  /* Tick 4 · Uniformes ordenadas: varias sesiones con sus puntos. */
+  puntos: () => {
+    const filas = [[30, 82, 120, 160], [50, 64, 140, 170], [22, 98, 110, 150]];
+    return filas.map((f, r) => `<line class="traza vin-eje" pathLength="1" x1="14" y1="${30 + r * 30}" x2="178" y2="${30 + r * 30}"/>
+      ${f.map((x, i) => `<circle class="vin-p${i === 1 ? '' : ' vin-tenue'}" cx="${x}" cy="${30 + r * 30}" r="${i === 1 ? 4 : 3}"/>`).join('')}`).join('');
+  },
+  /* Tick 5 · La lupa sobre un intervalo diminuto. */
+  lupa: () => `
+    <line class="traza vin-eje" pathLength="1" x1="14" y1="90" x2="178" y2="90"/>
+    ${[30, 62, 88, 140].map(x => `<line class="traza vin-recta" pathLength="1" x1="${x}" y1="82" x2="${x}" y2="98"/>`).join('')}
+    <circle class="traza" pathLength="1" cx="110" cy="48" r="26"/>
+    <path class="traza" pathLength="1" d="M128 66 L150 88"/>
+    <path class="traza vin-tenue" pathLength="1" d="M96 48 H124 M104 40 V56 M118 40 V56"/>`,
+  /* Tick 6 · La U de la sesión. */
+  ucurva: () => {
+    const c = [];
+    for (let i = 0; i <= 80; i++) { const x = i / 80 * 2 - 1; c.push([16 + i * 2, 96 - 70 * (0.2 + 0.8 * x * x)]); }
+    return `<line class="traza vin-eje" pathLength="1" x1="14" y1="100" x2="178" y2="100"/>
+      <path class="traza" pathLength="1" d="${escalon(c)}"/>
+      <line class="traza vin-recta" pathLength="1" x1="96" y1="100" x2="96" y2="18" stroke-dasharray="3 3"/>`;
+  },
+  /* Tick 7 · Saltos de tamaño aleatorio. */
+  'saltos-grandes': () => `
+    <line class="traza vin-eje" pathLength="1" x1="14" y1="104" x2="178" y2="104"/>
+    <path class="traza" pathLength="1" d="${escalon([[14, 100], [40, 100], [40, 86], [76, 86], [76, 52], [104, 52], [104, 44], [146, 44], [146, 18], [178, 18]])}"/>
+    <circle class="vin-p" cx="76" cy="52" r="2.6"/><circle class="vin-p" cx="146" cy="18" r="2.6"/>`,
+  /* Tick 8 · λ al azar: un dado y dos histogramas. */
+  dados: () => `
+    <rect class="traza" pathLength="1" x="18" y="34" width="44" height="44" rx="4"/>
+    <circle class="vin-p" cx="30" cy="46" r="3"/><circle class="vin-p" cx="50" cy="66" r="3"/><circle class="vin-p" cx="40" cy="56" r="3"/>
+    <line class="traza vin-eje" pathLength="1" x1="78" y1="100" x2="180" y2="100"/>
+    ${[0.5, 0.8, 0.6, 0.3, 0.2, 0.3, 0.25, 0.15].map((v, i) => `<rect class="traza${i > 3 ? ' vin-tenue' : ''}" pathLength="1" x="${82 + i * 12}" y="${100 - v * 70}" width="8" height="${v * 70}"/>`).join('')}`,
+  /* Tick 9 · El plano: puntos y el círculo vacío. */
+  plano: () => `
+    <rect class="traza vin-eje" pathLength="1" x="40" y="10" width="110" height="100"/>
+    ${[[52, 24], [70, 88], [92, 30], [128, 22], [138, 70], [60, 54], [118, 96], [104, 78]].map(([x, y]) => `<circle class="vin-p" cx="${x}" cy="${y}" r="3"/>`).join('')}
+    <circle class="traza vin-recta" pathLength="1" cx="95" cy="60" r="19"/>
+    <circle class="vin-p" cx="95" cy="60" r="2"/>`
+});
 
 export function vineta(nombre, clase = 'vineta') {
   const fn = VINETAS[nombre];

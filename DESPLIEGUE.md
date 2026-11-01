@@ -75,8 +75,8 @@ Cloudflare vuelve a publicar solo con cada push a `main`.
 
 ## 4 · Comprobar lo publicado
 
-Abrir `https://procesos-i3.pages.dev/#/`, `#/mapa`, `#/jefe/j-central` y
-`#/arcade/filas`. Archivo por archivo contra `dist/`:
+Abrir `https://procesos-i3.pages.dev/#/`, `#/mapa`, `#/jefe/j-central`,
+`#/arcade/filas`, `#/mapa/mercado` y `#/jefe/j-bloques`. Archivo por archivo contra `dist/`:
 
 ```
 bash build.sh
@@ -95,8 +95,9 @@ comparar el **contenido**, no el código 200.
 - **La partida no viaja.** Se guarda en el `localStorage` de cada navegador y
   de cada dirección: lo jugado en `127.0.0.1:8794` no aparece en
   `procesos-i3.pages.dev`, ni lo del computador en el teléfono.
-- **Lo publicado es público.** La página reproduce el texto del apunte de
-  Alegría y los enunciados de la Ayudantía 10. Si no se quiere dejar abierto,
+- **Lo publicado es público.** La página reproduce el texto de los apuntes de
+  Alegría (cadenas y Poisson), los enunciados de la Ayudantía 10 y el ej. 103
+  de Rincón. Si no se quiere dejar abierto,
   Cloudflare **Access** (Zero Trust, gratis hasta 50 usuarios) lo protege con
   un correo: Zero Trust → Access → Applications → *Self-hosted* → dominio
   `procesos-i3.pages.dev` → política «Emails» con los correos permitidos.

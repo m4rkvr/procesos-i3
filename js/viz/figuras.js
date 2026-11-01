@@ -18,6 +18,8 @@ import { trayectoria, dosEstados } from './trayectorias.js';
 import { sinMemoria, relojes } from './relojes.js';
 import { chapman, constructor, taylor } from './matrices.js';
 import { zoomOrigen, kolmogorov } from './generador.js';
+import { cinta, conteos, inspeccion, superposicion, uniformes, zoomH, intradia, compuesto, mixto, planoFig } from './poisson.js';
+import { calificaciones, cohorte, estimador, regimen, inventario, yule, absorcion, saltosTiempo } from './riesgo.js';
 
 /* El nombre de cada figura es el que usa el bloque `fig` en content/. */
 export const FIGURAS = {
@@ -29,7 +31,27 @@ export const FIGURAS = {
   constructor,
   kolmogorov,
   taylor,
-  'dos-estados': dosEstados
+  'dos-estados': dosEstados,
+  /* El mercado (el proceso de Poisson): viz/poisson.js */
+  cinta,
+  conteos,
+  inspeccion,
+  superposicion,
+  uniformes,
+  'zoom-h': zoomH,
+  intradia,
+  compuesto,
+  mixto,
+  plano: planoFig,
+  /* La mesa de riesgo (cadenas a tiempo continuo, cap. 5): viz/riesgo.js */
+  calificaciones,
+  cohorte,
+  estimador,
+  regimen,
+  inventario,
+  yule,
+  absorcion,
+  'saltos-tiempo': saltosTiempo
 };
 
 export function figuraHTML(b) {

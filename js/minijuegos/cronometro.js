@@ -7,6 +7,10 @@
    tiempo, p_ij(h) con h pequeño, π de dos estados. Enter responde; un
    error muestra la respuesta y pasa a la siguiente (se aprende igual).
    La racha sube la nota de cada acierto.
+
+   `jugarCon(generador, ejemplo)` arma la misma máquina con otro banco de
+   preguntas: la pizarra del mercado (minijuegos/pizarra.js) es esta
+   misma con las cuentas del proceso de Poisson.
    ============================================================ */
 
 import { preguntaRapida } from '../juego/generadores.js';
@@ -19,7 +23,13 @@ import { vivo } from './comun.js';
 
 const SEGUNDOS = 60;
 
-export function jugar(escenario, terminar) {
+export function jugarCon(generador, ejemplo = '5/6 · 0,25 · e^-2') {
+  return (escenario, terminar) => partida(escenario, terminar, generador, ejemplo);
+}
+
+export const jugar = jugarCon(preguntaRapida);
+
+function partida(escenario, terminar, generador, ejemplo) {
   const rng = azar(Date.now() % 1e9);
   const S = { aciertos: 0, respondidas: 0, racha: 0, mejor: 0, actual: null, fin: Date.now() + SEGUNDOS * 1000, avisado: false, acabado: false };
   escenario.innerHTML = `<div class="cn">
@@ -31,7 +41,7 @@ export function jugar(escenario, terminar) {
     <div class="cn-barra"><i data-barra></i></div>
     <div class="cn-tarjeta" data-tarjeta></div>
     <form class="cn-form" autocomplete="off">
-      <input class="lf-input cn-input" type="text" inputmode="text" spellcheck="false" placeholder="5/6 · 0,25 · e^-2">
+      <input class="lf-input cn-input" type="text" inputmode="text" spellcheck="false" placeholder="${ejemplo}">
       <button class="btn lleno mj-solo" type="submit">Enter</button>
       <button class="btn mj-solo cn-saltar" type="button">Saltar</button>
     </form>
@@ -41,7 +51,7 @@ export function jugar(escenario, terminar) {
   const input = escenario.querySelector('.cn-input');
 
   function nueva() {
-    S.actual = preguntaRapida(rng);
+    S.actual = generador(rng);
     const t = q('tarjeta');
     t.innerHTML = md(S.actual.md);
     t.classList.remove('entra'); void t.offsetWidth; t.classList.add('entra');

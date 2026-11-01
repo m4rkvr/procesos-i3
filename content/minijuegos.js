@@ -10,6 +10,12 @@
 
    `medallas` son los umbrales de bronce, plata y oro; `mejor` dice si
    gana el puntaje más alto o el más bajo (en el memorama, menos jugadas).
+
+   Las tres últimas son del mundo 2 (`mundo: 'mercado'`), el proceso de
+   Poisson:
+     · es-poisson  ¿cuál de tres cintas es Poisson? (CV de las esperas = 1);
+     · sobre-bajo  apuestas a «más de k» eventos en una ventana: P(N_t ≤ k);
+     · pizarra     sesenta segundos de cuentas de la I3.
    ============================================================ */
 
 const r = String.raw;
@@ -44,8 +50,33 @@ export const MINIJUEGOS = [
     entrena: 'Las cuentas que el control pide en segundos: tasas y medias, colas, filas, caminos, h pequeño, π.',
     resumen: 'Sesenta segundos. Responde todas las que puedas; acertar seguido multiplica.',
     niveles: ['n2', 'n3', 'n4', 'n7'], unidad: 'aciertos', mejor: 'mayor', medallas: [5, 9, 14]
+  },
+  {
+    id: 'es-poisson', mundo: 'mercado', nombre: '¿Es Poisson?', icono: 'espoisson',
+    entrena: r`Reconocer la aleatoriedad completa: esperas exponenciales (CV $=1$) contra un algoritmo a ritmo fijo y un mercado en ráfagas.`,
+    resumen: 'Tres cintas de una hora de mercado. Una es Poisson; las otras, un algoritmo y un mercado nervioso. ¿Cuál es cuál?',
+    niveles: ['p0', 'p9'], unidad: 'aciertos', mejor: 'mayor', medallas: [6, 8, 10]
+  },
+  {
+    id: 'sobre-bajo', mundo: 'mercado', nombre: 'Más o menos', icono: 'sobrebajo',
+    entrena: r`$P(N_t\le k)=\sum_{j\le k}e^{-\lambda t}(\lambda t)^j/j!$ y decidir por valor esperado.`,
+    resumen: 'La casa paga cuotas por «más de k» o «k o menos» eventos en una ventana. Apuesta solo cuando la cuota vale la pena.',
+    niveles: ['p1'], unidad: 'buenas decisiones', mejor: 'mayor', medallas: [6, 8, 10]
+  },
+  {
+    id: 'pizarra', mundo: 'mercado', nombre: 'La pizarra', icono: 'pizarra',
+    entrena: r`Las cuentas de la I3 en segundos: $\lambda t$, $e^{-\lambda t}$, superposición, adelgazamiento, $kt/(n+1)$, compuesto y mixto.`,
+    resumen: 'Sesenta segundos en la pizarra de la mesa de dinero. Responde todas las que puedas; acertar seguido multiplica.',
+    niveles: ['p1', 'p3', 'p4', 'p7', 'p8'], unidad: 'aciertos', mejor: 'mayor', medallas: [5, 9, 14]
   }
 ];
+MINIJUEGOS.push({
+  id: 'comite', mundo: 'riesgo', nombre: 'El comité de riesgo', icono: 'comite',
+  entrena: r`Las cuentas de la I3 (cap. 5) en segundos: tasas y estancias, $p_{ij}=g_{ij}/\lambda_i$, $\pi$ de dos estados, $g_{ij}h$, M/M/1, Yule, muerte pura, primer salto.`,
+  resumen: 'Sesenta segundos frente al comité de riesgo del banco. Responde todas las que puedas; acertar seguido multiplica.',
+  niveles: ['r2', 'r3', 'r4', 'r5', 'r7'], unidad: 'aciertos', mejor: 'mayor', medallas: [5, 9, 14]
+});
+MINIJUEGOS.forEach(m => { if (!m.mundo) m.mundo = 'cadena'; });
 
 export function minijuego(id) { return MINIJUEGOS.find(m => m.id === id) || null; }
 

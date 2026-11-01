@@ -6,10 +6,15 @@
    formulario que la decide). Acertar una por primera vez da 5 XP; una
    ronda perfecta, el logro «Relámpago». Faltando un minuto suena un
    aviso; al vencer, la alarma, y lo que quedó sin responder cuenta mal.
+
+   Una arena por mundo: #/relampago (la cadena), #/relampago/mercado (la
+   historia previa, Poisson) y #/relampago/riesgo (la I3, cap. 5), cada
+   una con su logro.
    ============================================================ */
 
 import { md, mdInline, tipografiar } from '../math.js';
-import { RELAMPAGO, MINUTOS_RELAMPAGO } from '../../content/relampago.js';
+import { MINUTOS_RELAMPAGO } from '../../content/relampago.js';
+import { relampagoDe, mundo, MUNDOS } from '../../content/index.js';
 import { caja } from '../../content/formulario.js';
 import * as P from '../juego/progreso.js';
 import { marcarLogro } from '../juego/logros.js';
@@ -41,15 +46,18 @@ function preguntaHTML(q, k) {
   </li>`;
 }
 
-export function vistaRelampago(host) {
-  titular('Relámpago', 'La arena del relámpago');
+export function vistaRelampago(host, m = 'cadena') {
+  const M = mundo(m);
+  const RELAMPAGO = relampagoDe(M.id);
+  titular(`Relámpago · ${M.nombre}`, `La arena del relámpago · ${M.nombre}`);
   clearInterval(reloj);
   host.innerHTML = `
   <div class="pagina-media relampago">
     <header class="cab-pagina">
-      <span class="sobre etq">${icono('rayo')} La arena</span>
+      <span class="sobre etq">${icono('rayo')} La arena · ${M.etiqueta}</span>
       <h1 class="titulo-display">Relámpago</h1>
-      <p class="bajada">${RELAMPAGO.length} afirmaciones, verdadero o falso, en ${MINUTOS_RELAMPAGO} minutos. Cada una se corrige al tiro.</p>
+      <p class="bajada">${RELAMPAGO.length} afirmaciones de <strong>${M.nombre.toLowerCase()}</strong> (${M.tema.toLowerCase()}), verdadero o falso, en ${MINUTOS_RELAMPAGO} minutos. Cada una se corrige al tiro.</p>
+      <p class="rl-otra">${MUNDOS.filter(x => x.id !== M.id).map(x => `<a class="chip" href="${x.relampagoRuta}">Arena de ${x.nombre.toLowerCase()} →</a>`).join(' ')}</p>
     </header>
     <div class="rl-tablero" data-tablero>
       <button type="button" class="btn lleno rl-comenzar">${icono('reloj')} Comenzar la ronda</button>
@@ -84,7 +92,7 @@ export function vistaRelampago(host) {
     });
     if (porTiempo) ui.alarma(); else ui.entregar();
     const total = ronda.preguntas.length;
-    if (ronda.bien === total) { marcarLogro('relampago'); }
+    if (ronda.bien === total) { marcarLogro(M.logroRelampago); }
     tablero.innerHTML = `<div class="rl-final">
       <span class="rl-final-n">${ronda.bien}/${total}</span>
       <span class="rl-final-t">${ronda.bien === total ? '¡Ronda perfecta!' : porTiempo ? 'Se acabó el tiempo.' : 'Ronda terminada.'}</span>

@@ -12,7 +12,15 @@
 
    El enunciado es el del profesor o el del ayudante, tal cual; todo lo
    demás es nuestro.
+
+   Los jefes de la historia previa (el mercado: Poisson) viven en
+   content/jefes-mercado.js y los de la I3 (la mesa de riesgo: cadenas,
+   cap. 5) en content/jefes-riesgo.js; se agregan al final de JEFES. Cada jefe
+   dice su `mundo` (sin mundo = la cadena) y si es `secreto`.
    ============================================================ */
+
+import { JEFES_MERCADO } from './jefes-mercado.js';
+import { JEFES_RIESGO } from './jefes-riesgo.js';
 
 const r = String.raw;
 
@@ -478,6 +486,7 @@ $$Q=\begin{pmatrix}-2&1&1\\2&-3&1\\0&0&0\end{pmatrix}.$$
     nombre: 'El canal (jefe secreto)',
     fuente: 'Ayudantía 10 · Ej 3',
     control: false,
+    secreto: true,
     resumen: r`Kolmogorov a mano, diagonalizar y probar la serie: para después del control, rumbo a la I3.`,
     enunciado: r`Un canal de comunicación alterna entre libre (estado $0$) y ocupado (estado $1$): pasa de libre a ocupado con tasa $3$ y de ocupado a libre con tasa $1$ (por minuto), de modo que $Q=\begin{pmatrix}-3&3\\1&-1\end{pmatrix}$.
 
@@ -545,6 +554,9 @@ $$Q=\begin{pmatrix}-2&1&1\\2&-3&1\\0&0&0\end{pmatrix}.$$
     ]
   }
 ];
+
+JEFES.push(...JEFES_MERCADO, ...JEFES_RIESGO);
+JEFES.forEach(j => { if (!j.mundo) j.mundo = 'cadena'; });
 
 /* Cada fase vale 20 XP al primer intento (10 después de fallar), salvo que diga otra cosa. */
 JEFES.forEach(j => j.fases.forEach(f => { if (!f.valor) f.valor = 20; }));

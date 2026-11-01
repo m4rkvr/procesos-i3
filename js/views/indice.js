@@ -6,7 +6,7 @@
    ============================================================ */
 
 import { mdInline } from '../math.js';
-import { NIVELES, JEFES } from '../../content/index.js';
+import { nivelesDe, jefesDe, MUNDOS } from '../../content/index.js';
 import { CAJAS } from '../../content/formulario.js';
 import { MINIJUEGOS } from '../../content/minijuegos.js';
 
@@ -25,26 +25,26 @@ export function indiceHTML() {
     </div>
     <div class="indice-cols">
       <div>
-        <div class="indice-grupo">
-          <a class="indice-grupo-tit" href="#/mapa">La materia · los estados</a>
+        ${MUNDOS.map(M => `<div class="indice-grupo">
+          <a class="indice-grupo-tit" href="#/mapa/${M.id}">${M.etiqueta} · ${M.nombre} · ${M.prueba}</a>
           <ol class="indice-lista">
-            ${NIVELES.map(n => item(`#/nivel/${n.id}`, 'E' + n.num, mdInline(n.titulo), (n.control ? 'C3 · ' : '') + n.apunte)).join('')}
+            ${nivelesDe(M.id).map(n => item(`#/nivel/${n.id}`, M.unidadCorta + n.num, mdInline(n.titulo), (n.control ? 'C3 · ' : '') + (n.extra ? 'extra · ' : '') + (n.apunte !== '—' ? n.apunte : 'Rincón ' + n.rincon))).join('')}
           </ol>
-        </div>
+        </div>`).join('')}
       </div>
       <div>
-        <div class="indice-grupo">
-          <a class="indice-grupo-tit" href="#/jefes">Los jefes · ejercicios</a>
+        ${MUNDOS.map(M => `<div class="indice-grupo">
+          <a class="indice-grupo-tit" href="#/jefes">Los jefes · ${M.nombre}</a>
           <ol class="indice-lista">
-            ${JEFES.map((j, i) => item(`#/jefe/${j.id}`, 'J' + (i + 1), mdInline(j.nombre), (j.fuente.startsWith('Alegría') ? 'apunte' : mdInline(j.fuente.replace(/^Ayudantía 10 · /, 'Ay. '))))).join('')}
+            ${jefesDe(M.id).map((j, i) => item(`#/jefe/${j.id}`, 'J' + (i + 1), mdInline(j.nombre), (j.fuente.startsWith('Alegría') ? 'apunte' : mdInline(j.fuente.replace(/^Ayudantía 10 · /, 'Ay. ').replace(/^Caso real · .*/, 'caso real'))))).join('')}
           </ol>
-        </div>
+        </div>`).join('')}
         <div class="indice-grupo">
           <a class="indice-grupo-tit" href="#/formulario">Repaso</a>
           <ol class="indice-lista">
             ${item('#/formulario', 'F', 'Formulario', `${CAJAS.reduce((s, g) => s + g.cajas.length, 0)} cajas`)}
             ${item('#/formulario/si-piden', '→', 'Si piden… usa')}
-            ${item('#/relampago', 'V/F', 'Relámpago')}
+            ${MUNDOS.map(M => item(M.relampagoRuta, 'V/F', `Relámpago · ${M.nombre.toLowerCase()}`)).join('')}
             ${item('#/logros', '★', 'Logros y partida')}
           </ol>
         </div>

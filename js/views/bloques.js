@@ -29,14 +29,15 @@ const ORIGENES = {
   apunte:     'del apunte',
   rincon:     'de Rincón',
   reordenada: 'reordenada: la del apunte, completada',
-  nuestra:    'nuestra: el apunte la da por sabida'
+  nuestra:    'nuestra: el apunte la da por sabida',
+  extension:  'nuestra: va más allá de Rincón y del apunte'
 };
 
 export function demoHTML(pasos, opciones = {}) {
   if (!pasos || !pasos.length) return '';
   const titulo = opciones.titulo || 'Demostración';
   const origen = opciones.origen ? ORIGENES[opciones.origen] || opciones.origen : '';
-  const clase = opciones.origen === 'nuestra' ? 'demo-origen es-nuestra' : 'demo-origen';
+  const clase = opciones.origen === 'nuestra' || opciones.origen === 'extension' ? 'demo-origen es-nuestra' : 'demo-origen';
   return `<details class="demo"${opciones.abierta ? ' open' : ''}>
     <summary class="demo-sum">
       ${icono('plegar', 'demo-flecha')}
@@ -99,6 +100,7 @@ export function resultadoHTML(b, opciones = {}) {
       ${b.nombre ? `<h3 class="res-nombre">${mdInline(b.nombre)}</h3>` : ''}
       ${b.hot ? `<span class="res-hot" title="Central para el control">${icono('estrella')}</span>` : ''}
       ${b.control ? '<span class="res-control" title="Entra en el Control 3">C3</span>' : ''}
+      ${b.i3 ? '<span class="res-control" title="Para la I3">I3</span>' : ''}
       ${b.fuente ? `<span class="res-fuente">${mdInline(b.fuente)}</span>` : ''}
     </header>
     ${b.def ? `<div class="res-def">${md(b.def)}</div>` : fichaHTML(b)}
@@ -114,7 +116,7 @@ export function tarjetaJefeHTML(j) {
   return `<a class="jf-tarjeta${vencido ? ' vencido' : ''}" href="#/jefe/${j.id}">
     <span class="jf-tarjeta-ico">${icono('corona')}</span>
     <span class="jf-tarjeta-txt">
-      <span class="jf-tarjeta-etq">${vencido ? 'Jefe vencido' : 'Jefe'} · ${mdInline(j.fuente)}</span>
+      <span class="jf-tarjeta-etq">${vencido ? 'Jefe vencido' : j.secreto ? 'Jefe secreto' : 'Jefe'} · ${mdInline(j.fuente)}</span>
       <span class="jf-tarjeta-nom">${mdInline(j.nombre)}</span>
       <span class="jf-tarjeta-res">${mdInline(j.resumen)}</span>
     </span>

@@ -14,10 +14,15 @@
 
    Se dibuja en serpentina: cinco nodos por fila en pantallas anchas,
    tres en el teléfono; se vuelve a dibujar si cambia eso.
+
+   Hay un mapa por mundo (#/mapa/cadena, #/mapa/mercado); #/mapa a secas
+   abre el del último nodo visitado. En el mercado los niveles son
+   «ticks» y las aristas son escalones: el mapa es la trayectoria de un
+   proceso de conteo.
    ============================================================ */
 
 import { mdInline, esc, tipografiar } from '../math.js';
-import { MAPA, NIVELES, JEFES, RELAMPAGO, nivel, jefe, fasesVida, retosDe, href, nombreNodo } from '../../content/index.js';
+import { MAPAS, nivelesDe, jefesDe, relampagoDe, nivel, jefe, fasesVida, retosDe, href, nombreNodo, mundoDeNodo, MUNDOS, mundo } from '../../content/index.js';
 import * as P from '../juego/progreso.js';
 import { celebrarTodo } from '../juego/aviso.js';
 import { utilidades } from '../juego/logros.js';
@@ -42,10 +47,11 @@ function estadoNodo(nodo) {
     const j = jefe(nodo.id);
     const vida = fasesVida(j);
     const g = vida.filter(fz => P.desafio(fz.id).ok).length;
-    return { hecho: P.jefe(j.id).vencido, parcial: g / vida.length, control: j.control, secreto: !j.control };
+    return { hecho: P.jefe(j.id).vencido, parcial: g / vida.length, control: j.control, secreto: !!j.secreto };
   }
-  const n = RELAMPAGO.length, ok = RELAMPAGO.filter(x => p.relampago[x.id] === true).length;
-  return { hecho: ok === n, parcial: ok / n, control: true };
+  const R = relampagoDe(nodo.mundo);
+  const n = R.length, ok = R.filter(x => p.relampago[x.id] === true).length;
+  return { hecho: ok === n, parcial: ok / n, control: nodo.mundo === 'cadena' };
 }
 
 /** Parte un título en hasta dos líneas de ~15 caracteres. */
@@ -60,18 +66,25 @@ function lineas(txt) {
   return out;
 }
 
-function disposicion(cols) {
+function disposicion(cols, nodos) {
   const dx = cols >= 5 ? 178 : 118, dy = 190, mx = cols >= 5 ? 110 : 80, my = 70;
-  const pos = MAPA.map((_, k) => {
+  const pos = nodos.map((_, k) => {
     const fila = Math.floor(k / cols), c = k % cols;
     const col = fila % 2 === 0 ? c : cols - 1 - c;
     return [mx + col * dx, my + fila * dy];
   });
-  const filas = Math.ceil(MAPA.length / cols);
+  const filas = Math.ceil(nodos.length / cols);
   return { pos, W: mx * 2 + (cols - 1) * dx, H: my + (filas - 1) * dy + 128, cols };
 }
 
-function flechaEntre(a, b, r) {
+function flechaEntre(a, b, r, escalon = false) {
+  if (Math.abs(a[1] - b[1]) < 1 && escalon) {
+    /* El mercado: un escalón (plano y salto de uno), como una trayectoria de Poisson. */
+    const s = Math.sign(b[0] - a[0]);
+    const x1 = a[0] + s * (r + 8), x2 = b[0] - s * (r + 12), xm = (x1 + x2) / 2;
+    return `<path class="mapa-arista" d="M${f(x1)} ${f(a[1] + 8)}L${f(xm)} ${f(a[1] + 8)}L${f(xm)} ${f(b[1] - 8)}L${f(x2)} ${f(b[1] - 8)}"/>
+      <path class="mapa-punta" d="M${f(x2 - s * 9)} ${f(b[1] - 14)}L${f(x2)} ${f(b[1] - 8)}L${f(x2 - s * 9)} ${f(b[1] - 2)}"/>`;
+  }
   if (Math.abs(a[1] - b[1]) < 1) {
     const s = Math.sign(b[0] - a[0]);
     const x1 = a[0] + s * (r + 8), x2 = b[0] - s * (r + 12);
@@ -129,24 +142,26 @@ function nodoSVG(nodo, [x, y], k, siguiente) {
   const ls = lineas(nombre);
   const etq = ls.map((l, i) => `<text class="mapa-nom" x="${f(x)}" y="${f(y + R + 24 + i * 16)}" text-anchor="middle">${esc(l)}</text>`).join('');
   const pie = nodo.tipo === 'nivel' ? estrellitas(x, y + R + 30 + ls.length * 16, st.estrellas)
-    : `<text class="mapa-sub" x="${f(x)}" y="${f(y + R + 24 + ls.length * 16 + 2)}" text-anchor="middle">${nodo.tipo === 'jefe' ? (st.hecho ? 'vencido' : st.secreto ? 'secreto · I3' : 'jefe') : (st.hecho ? 'dominada' : 'arena V/F')}</text>`;
+    : `<text class="mapa-sub" x="${f(x)}" y="${f(y + R + 24 + ls.length * 16 + 2)}" text-anchor="middle">${nodo.tipo === 'jefe' ? (st.hecho ? 'vencido' : st.secreto ? 'secreto' : (jefe(nodo.id).contexto ? 'caso real' : 'jefe')) : (st.hecho ? 'dominada' : 'arena V/F')}</text>`;
   const c3 = st.control && nodo.tipo !== 'arena' ? `<text class="mapa-c3" x="${f(x + R - 2)}" y="${f(y - R + 4)}">C3</text>` : '';
+  const extra = nodo.tipo === 'nivel' && nivel(nodo.id).extra ? `<text class="mapa-c3" x="${f(x + R - 2)}" y="${f(y - R + 4)}">extra</text>` : '';
   return `<a class="${cls.join(' ')}" href="${href(nodo)}" data-k="${k}" aria-label="${esc(nombre)}${st.hecho ? ' (completo)' : ''}">
     ${k === siguiente ? `<circle class="mapa-latido" cx="${f(x)}" cy="${f(y)}" r="${R + 7}"/>` : ''}
-    ${arco}${forma}${dentro}${c3}${etq}${pie}
+    ${arco}${forma}${dentro}${c3}${extra}${etq}${pie}
   </a>`;
 }
 
-function mapaSVG(cols) {
-  const { pos, W, H } = disposicion(cols);
-  const siguiente = MAPA.findIndex(nd => !estadoNodo(nd).hecho);
-  const ult = Math.max(0, MAPA.findIndex(nd => nd.id === P.partida().ultimo));
+function mapaSVG(cols, m) {
+  const nodos = MAPAS[m];
+  const { pos, W, H } = disposicion(cols, nodos);
+  const siguiente = nodos.findIndex(nd => !estadoNodo(nd).hecho);
+  const ult = Math.max(0, nodos.findIndex(nd => nd.id === P.partida().ultimo));
   let aristas = '';
-  for (let k = 0; k + 1 < MAPA.length; k++) aristas += flechaEntre(pos[k], pos[k + 1], 31);
+  for (let k = 0; k + 1 < nodos.length; k++) aristas += flechaEntre(pos[k], pos[k + 1], 31, mundo(m).aristas === 'escalon');
   const [fx, fy] = pos[ult];
   return `<svg class="mapa-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="El mapa: niveles y jefes">
     <g class="mapa-aristas">${aristas}</g>
-    ${MAPA.map((nd, k) => nodoSVG(nd, pos[k], k, siguiente)).join('')}
+    ${nodos.map((nd, k) => nodoSVG(nd, pos[k], k, siguiente)).join('')}
     <g class="mapa-ficha" style="transform:translate(${f(fx)}px, ${f(fy)}px)">
       <circle class="mapa-ficha-halo" r="12" cx="-30" cy="-30"/>
       <circle class="mapa-ficha-c" r="6.5" cx="-30" cy="-30"/>
@@ -154,40 +169,61 @@ function mapaSVG(cols) {
   </svg>`;
 }
 
-function resumenHTML() {
+/** Cuánto de la prueba de un mundo está hecho: niveles (sin los extra) y jefes (sin los secretos). */
+export function avancePrueba(m, p = P.partida()) {
+  const u = utilidades(p);
+  if (m === 'cadena') {
+    const ctrl = jefesDe('cadena').filter(j => j.control);
+    const ok = ctrl.filter(j => u.vencido(j.id)).length + ['n0', 'n1', 'n2', 'n3', 'n4'].filter(id => u.estrellas(id) > 0).length;
+    return ok / (ctrl.length + 5);
+  }
+  const ns = nivelesDe(m).filter(n => !n.extra), js = jefesDe(m).filter(j => !j.secreto);
+  const ok = ns.filter(n => u.estrellas(n.id) > 0).length + js.filter(j => u.vencido(j.id)).length;
+  return ok / (ns.length + js.length);
+}
+
+function resumenHTML(m) {
   const p = P.partida();
   const r = P.rango(p.xp);
   const u = utilidades(p);
-  const est = NIVELES.reduce((s, n) => s + u.estrellas(n.id), 0);
-  const jv = JEFES.filter(j => u.vencido(j.id)).length;
-  const ctrl = JEFES.filter(j => j.control);
-  const ctrlOk = ctrl.filter(j => u.vencido(j.id)).length + ['n0', 'n1', 'n2', 'n3', 'n4'].filter(id => u.estrellas(id) > 0).length;
-  const ctrlTot = ctrl.length + 5;
+  const NS = nivelesDe(m), JS = jefesDe(m);
+  const est = NS.reduce((s, n) => s + u.estrellas(n.id), 0);
+  const jv = JS.filter(j => u.vencido(j.id)).length;
   return `<div class="mp-resumen">
     <div class="mp-dato"><span class="mp-dato-n">${p.xp}</span><span class="mp-dato-t">XP · ${esc(r.nombre)}</span></div>
-    <div class="mp-dato"><span class="mp-dato-n">${est}<small>/${NIVELES.length * 3}</small></span><span class="mp-dato-t">estrellas</span></div>
-    <div class="mp-dato"><span class="mp-dato-n">${jv}<small>/${JEFES.length}</small></span><span class="mp-dato-t">jefes vencidos</span></div>
-    <div class="mp-dato mp-control"><span class="mp-dato-n">${Math.round(100 * ctrlOk / ctrlTot)}<small>%</small></span><span class="mp-dato-t">del Control 3</span></div>
+    <div class="mp-dato"><span class="mp-dato-n">${est}<small>/${NS.length * 3}</small></span><span class="mp-dato-t">estrellas</span></div>
+    <div class="mp-dato"><span class="mp-dato-n">${jv}<small>/${JS.length}</small></span><span class="mp-dato-t">jefes vencidos</span></div>
+    <div class="mp-dato mp-control"><span class="mp-dato-n">${Math.round(100 * avancePrueba(m, p))}<small>%</small></span><span class="mp-dato-t">${m === 'cadena' ? 'del Control 3' : m === 'mercado' ? 'de la historia previa' : 'de la I3'}</span></div>
   </div>`;
 }
 
-export function vistaMapa(host) {
-  titular('Mapa', 'El mapa de la cadena');
+function pestanasHTML(m) {
+  return `<nav class="mp-mundos" aria-label="Mundos">${MUNDOS.map(M => `<a class="mp-mundo${M.id === m ? ' activo' : ''}" href="#/mapa/${M.id}"${M.id === m ? ' aria-current="page"' : ''}>
+    <span class="mp-mundo-n">${esc(M.etiqueta)}</span><span class="mp-mundo-t">${esc(M.nombre)}</span><span class="mp-mundo-s">${esc(M.tema)} · ${esc(M.prueba)}</span></a>`).join('')}</nav>`;
+}
+
+export function vistaMapa(host, mundoPedido) {
+  const m = MAPAS[mundoPedido] ? mundoPedido : mundoDeNodo(P.partida().ultimo);
+  const M = mundo(m);
+  titular(`Mapa · ${M.nombre}`, `El mapa · ${M.nombre}`);
   let cols = window.innerWidth >= 760 ? 5 : 3;
   host.innerHTML = `
-  <div class="pagina mapa-pagina">
+  <div class="pagina mapa-pagina" data-mapa-mundo="${m}">
+    ${pestanasHTML(m)}
     <header class="cab-pagina">
-      <span class="sobre etq">${icono('mapa')} El mundo</span>
-      <h1 class="titulo-display">La cadena</h1>
-      <p class="bajada">El mapa es el diagrama de una cadena de Markov: cada nivel es un <strong>estado</strong>, cada ejercicio un <strong>jefe</strong>, y la ficha que brilla eres tú. Salta al que late, o a cualquiera.</p>
+      <span class="sobre etq">${icono('mapa')} ${esc(M.etiqueta)} · ${esc(M.tema)}</span>
+      <h1 class="titulo-display">${esc(M.nombre)}</h1>
+      <p class="bajada">${mdInline(M.bajada)}</p>
     </header>
-    ${resumenHTML()}
-    <div class="mapa-wrap" data-mapa>${mapaSVG(cols)}</div>
+    ${resumenHTML(m)}
+    <div class="mapa-wrap" data-mapa>${mapaSVG(cols, m)}</div>
     <div class="mapa-ley">
-      <span><i class="ley ley-nivel"></i> estado (nivel)</span>
+      <span><i class="ley ley-nivel"></i> ${M.unidad.toLowerCase()} (nivel)</span>
       <span><i class="ley ley-jefe"></i> jefe (ejercicio)</span>
       <span><i class="ley ley-hecho"></i> completo</span>
-      <span><b class="ley-c3">C3</b> entra en el control</span>
+      ${m === 'cadena' ? '<span><b class="ley-c3">C3</b> entra en el control</span>' : nivelesDe(m).some(n => n.extra) ? '<span><b class="ley-c3">extra</b> del apunte, no de Rincón</span>' : ''}
+      ${M.sigue ? `<a class="btn lleno" href="#/mapa/${M.sigue}">La historia sigue en ${esc(mundo(M.sigue).nombre.toLowerCase())} →</a>` : ''}
+      ${M.previa ? `<a class="btn" href="#/mapa/${M.previa}">← Historia previa: ${esc(mundo(M.previa).nombre.toLowerCase())}</a>` : ''}
       <a class="btn" href="#/arcade">${icono('rayo')} Arcade</a>
       <a class="btn" href="#/logros">${icono('trofeo')} Logros y partida</a>
     </div>
@@ -202,8 +238,8 @@ export function vistaMapa(host) {
     ev.preventDefault();
     const destino = a.getAttribute('href');
     const k = Number(a.dataset.k);
-    const { pos } = disposicion(cols);
-    const desde = Math.max(0, MAPA.findIndex(nd => nd.id === P.partida().ultimo));
+    const { pos } = disposicion(cols, MAPAS[m]);
+    const desde = Math.max(0, MAPAS[m].findIndex(nd => nd.id === P.partida().ultimo));
     ui.salto(k >= desde ? 1 : -1);
     const ficha = wrap.querySelector('.mapa-ficha');
     if (ficha && movimientoPermitido() && k !== desde) {
@@ -216,7 +252,7 @@ export function vistaMapa(host) {
   const alCambiarAncho = () => {
     if (!wrap.isConnected) { window.removeEventListener('resize', alCambiarAncho); return; }
     const c = window.innerWidth >= 760 ? 5 : 3;
-    if (c !== cols) { cols = c; wrap.innerHTML = mapaSVG(cols); }
+    if (c !== cols) { cols = c; wrap.innerHTML = mapaSVG(cols, m); }
   };
   window.addEventListener('resize', alCambiarAncho);
 }

@@ -1,16 +1,26 @@
-# Tiempo continuo · Procesos I3 — Control 3
+# Tiempo continuo · Procesos I3 — Control 3 e I3
 
-Página de estudio **gamificada** para el **Control 3** de Procesos
-Estocásticos (PUC, 2026-2, prof. Alfredo Alegría, ayudante Matías A.
-Pineda), primer tramo rumbo a la I3. El control trae el ejercicio de
-**cadenas de Markov a tiempo continuo**; la página cubre el apunte entero
-(«Cadenas de Markov a tiempo continuo», §1–§18), su ejercicio de la
-**central telefónica** y los **Ej 1 y 2 de la Ayudantía 10** (el Ej 3, como
-jefe secreto), con el capítulo 5 de **Rincón (2012)** de apoyo.
+Página de estudio **gamificada** de Procesos Estocásticos (PUC, 2026-2,
+prof. Alfredo Alegría, ayudante Matías A. Pineda), en **tres mundos**:
+
+1. **La cadena** (Control 3): cadenas de Markov a tiempo continuo. El
+   apunte entero («Cadenas de Markov a tiempo continuo», §1–§18), su
+   ejercicio de la **central telefónica** y los **Ej 1 y 2 de la Ayudantía
+   10** (el Ej 3, como jefe secreto), con el capítulo 5 de **Rincón (2012)**.
+2. **Historia previa · El mercado**: el **proceso de Poisson** del capítulo 4
+   de Rincón (§4.1–§4.5, ej. 103–141) con el apunte «El proceso de Poisson»
+   de Alegría, contado desde las **finanzas y lo quant**: diez ticks, dos
+   ejercicios de libro y ocho **casos reales** como jefes. Ver «La historia
+   previa» abajo.
+3. **Mundo 2 · La mesa de riesgo** (la **I3, jueves 12 de noviembre de
+   2026**): las **cadenas de Markov a tiempo continuo** del capítulo 5 de
+   Rincón (§5.1–§5.5, ej. 142–149) en la mesa de riesgo de un banco: ocho
+   saltos, un ejercicio de libro (ej. 145) y seis casos reales. Ver «La mesa
+   de riesgo» abajo.
 
 ```
 ./start.sh                       # sirve en 127.0.0.1:8794 y abre el navegador (NO_ABRIR=1 para no abrirlo)
-bash pruebas/probar.sh           # las cuatro suites (la del navegador tarda ~2 min)
+bash pruebas/probar.sh           # las seis suites (la del navegador tarda ~6 min)
 bash pruebas/probar.sh --rapido  # sin el recorrido a 390 px ni el sonido medido
 bash build.sh                    # deja en dist/ exactamente lo que se publicaría
 ```
@@ -25,16 +35,95 @@ fuentes dentro de `vendor/`, sin build ni dependencias) y la misma piel de
 **póster de ciencia ficción retro**, esta vez en **cian**. Lo nuevo es que es
 un **juego**.
 
+## La mesa de riesgo (la I3: cadenas de Markov a tiempo continuo, cap. 5)
+
+Todo lo del mundo dice `mundo: 'riesgo'` (niveles `r0`–`r7`, jefes en
+`content/jefes-riesgo.js`, figuras en `js/viz/riesgo.js`, el comité en
+`js/juego/riesgo.js`). Acento **naranja de terminal**; los niveles son
+**saltos**. Usa la notación de Rincón ($G$, $\lambda_i$, $p_{ij}$) y la
+traduce a la del apunte ($Q$, $v_i$, $r_{ij}$), con enlaces al mundo de la
+cadena donde la teoría se repite. La música, en esta zona, tiene un
+**régimen** calma/volátil que cambia como la cadena de dos estados de
+Rincón (Ej. 5.3): medias de 40 y 15 s; en volátil todo va ×1,8.
+
+| Salto | Nivel | Rincón | Figura | En finanzas |
+|---|---|---|---|---|
+| 0 | Calificaciones que saltan | pp. 145–150, Def. 5.1, Ej. 5.1–5.3 | `calificaciones` | la escalera AAA…D, el impago como primera ocurrencia |
+| 1 | La matriz de migración | Prop. 5.1–5.2 | `cohorte` | matrices de las calificadoras, $P(n)=P(1)^n$ |
+| 2 | El generador G | Prop. 5.3–5.5, Def. 5.2 | `estimador` | tasas de migración, $\hat g=N/T$ (Lando–Skødeberg) |
+| 3 | Expansión y recesión | (5.8)–(5.10), Ej. 5.6–5.9, ej. 142, 144, 146 | `regimen` | el ciclo del NBER |
+| 4 | Subir y bajar de a uno | §5.4, (5.11), pp. 162–164 | `inventario` | creador de mercado, M/M/1, operadores |
+| 5 | Contagio y extinción | Prop. 5.6–5.7, ej. 148–149 | `yule` | corrida de SVB, canasta de bonos |
+| 6 | ¿Cuánto falta para el impago? | §5.5 (clases, primeras visitas) | `absorcion` | tiempo hasta el impago, primer salto |
+| 7 | El equilibrio de la mesa | Prop. 5.8, Ej. 5.13, ej. 143, 147 | `saltos-tiempo` | fracción del tiempo en recesión; saltos contra tiempo |
+
+**Los jefes.** De libro: *Las órdenes informadas* (Rincón 145, tal cual: el
+puente con la historia previa). Casos reales, cada uno con «El caso real»:
+*Expansión y recesión* (NBER), *El inventario del creador de mercado*
+(Avellaneda–Stoikov), *La corrida de Silicon Valley Bank* (marzo 2023,
+Yule), *La canasta que se apaga* (nth-to-default, Rincón 149), *El ángel
+caído* (Ford y GM, mayo 2005; Jarrow–Lando–Turnbull) y, secreto, *El motor
+de calce* (M/M/1). **Arcade:** *El comité de riesgo* (el cronómetro con las
+cuentas del cap. 5).
+
+## La historia previa: el mercado (proceso de Poisson, cap. 4)
+
+Todo lo del mundo dice `mundo: 'mercado'` (niveles `p0`–`p9`, jefes en
+`content/jefes-mercado.js`, cajas, máquinas, nodos; `content/mundos.js`
+describe los dos mundos). Al entrar, el acento pasa de cian a **verde de
+pizarra** (`:root[data-mundo="mercado"]` en `tokens.css`, lo marca
+`app.js`), los niveles se llaman **ticks**, el mapa se dibuja con
+**escalones** (la trayectoria de un proceso de conteo) y la música cambia de
+zona: sus campanas pasan a ser un **Poisson no homogéneo** con la U de una
+sesión de bolsa cada 2 minutos, simulado por adelgazamiento
+(`sonido/ambiente.js`, `intensidadMercado`). La portada lleva la cuenta
+regresiva a la I3.
+
+| Tick | Nivel | Rincón | Apunte Poisson | Figura | En finanzas |
+|---|---|---|---|---|---|
+| 0 | La cinta de operaciones | Def. 4.1, ej. 108 | §1–§3 | `cinta` | la cinta de una bolsa, bloques |
+| 1 | Contar es Poisson | Prop. 4.1–4.3, ej. 112–113 | §6 | `conteos` | órdenes por minuto |
+| 2 | La paradoja del bloque | Ej. 4.1–4.2, ej. 104, 114, 116 | §5 | `inspeccion` | Bitcoin, la noticia y las órdenes |
+| 3 | Juntar y separar flujos | Ej. 4.3, Prop. 4.5, ej. 118–129 | §9 | `superposicion` | cinta consolidada, compras/ventas |
+| 4 | ¿Dónde cayeron las operaciones? | Prop. 4.4, 4.6, ej. 105, 124, 130–133 | §8 | `uniformes` | la auditoría |
+| 5 | Tres definiciones, un proceso | Def. 4.2–4.3, Ej. 4.4, Prop. 4.7 | §4, §7 | `zoom-h` | microsegundos, Knight |
+| 6 | El reloj del día | Def. 4.4, Prop. 4.8–4.10, ej. 134 | §10 | `intradia` | la U intradía, tiempo de negociación |
+| 7 | Saltos de tamaño aleatorio | Def. 4.5, Prop. 4.11, ej. 135–138 | §11 | `compuesto` | seguros, Basilea, Merton |
+| 8 | Una tasa que nadie conoce | Def. 4.6, Prop. 4.12, ej. 109, 141 | — | `mixto` | CreditRisk+, sobredispersión |
+| 9 | Cajeros en el plano (extra) | — | §12–§16 | `plano` | cajeros automáticos |
+
+Avisos que la página da sobre Rincón (comprobados en el PDF): en la p. 131
+llama a $\Lambda$ «función de intensidad» y a $\lambda$ «de valor medio» (al
+revés de lo habitual); en la p. 129 dice que el no homogéneo «deja de
+cumplir la propiedad de Markov» (lo que pierde es la homogeneidad); y el ej.
+141 trae una errata: es $\operatorname{Cov}(X_s,X_t)=sE\Lambda+st\operatorname{Var}\Lambda$.
+
+**Los jefes del mercado.** De libro: *La mesa de llamadas* (el ejercicio del
+apunte de Poisson, tal cual) y *La ventanilla* (Rincón 103). Casos reales,
+cada uno con su recuadro «El caso real» (cifras redondeadas y su fuente) y
+un modelo nuestro, estilizado: *Seis confirmaciones* (Bitcoin: gama,
+reinicio, inspección), *El libro de órdenes* (Cont–Stoikov–Talreja:
+superposición y carrera), *La auditoría* (vigilancia de mercado: uniformes
+ordenadas), *Apertura y cierre* (la U intradía), *Knight Capital: 45
+minutos* (compuesto), *El bono catastrófico* (terremotos en Chile:
+adelgazamiento), *CreditRisk+: el año malo* (mixto gama → binomial negativa)
+y, secreto, *El modelo PIN* (Easley–Kiefer–O'Hara–Paperman: mezcla y Bayes).
+
+**El arcade del mercado.** *¿Es Poisson?* (tres cintas: Poisson, un
+algoritmo a ritmo fijo y ráfagas; CV de las esperas), *Más o menos*
+(apuestas a P(N_t ≤ k) por valor esperado) y *La pizarra* (el cronómetro con
+las cuentas de la I3; el lector de números acepta factoriales, `e^-2·2^3/3!`).
+
 ## Cómo se juega
 
 | Pantalla | Hash | |
 |---|---|---|
 | Portada | `#/` | Pantalla de título: el emblema (una cadena de tres estados cuya partícula salta con esperas exponenciales), «pulsa para empezar», tu ficha (rango, XP, estrellas, jefes) y el menú |
-| Mapa | `#/mapa` | **La materia como diagrama de una cadena**: cada nivel es un *estado* (círculo), cada ejercicio un *jefe* (hexágono con corona), al final la *arena* del relámpago. La ficha luminosa eres tú; al elegir un nodo, salta hasta él. El que late es el siguiente sin terminar. Nada está bloqueado |
+| Mapa | `#/mapa`, `#/mapa/cadena`, `#/mapa/mercado`, `#/mapa/riesgo` | Un mapa por mundo (`#/mapa` abre el del último nodo visitado). **La cadena es el diagrama de una cadena**: cada nivel es un *estado* (círculo), cada ejercicio un *jefe* (hexágono con corona), al final la *arena* del relámpago. La ficha luminosa eres tú; al elegir un nodo, salta hasta él. El que late es el siguiente sin terminar. Nada está bloqueado |
 | Un nivel | `#/nivel/n4`, `#/nivel/n4/teo-generador` | El lector de funcional-i3 (columna y margen) con portadilla de nivel, desafíos intercalados («Predice» antes de una figura) y al final; al resolverlos todos: estrellas, fanfarria y la salida al siguiente estado |
 | Jefes | `#/jefes`, `#/jefe/j-central` | Cada ejercicio es un jefe y su **vida son sus fases**: cada acierto es un golpe. Al caer, 50 XP y se abre el desarrollo completo y la versión «cómo se escribe en el control». Ante un jefe la música acelera y aparece un latido |
 | Formulario | `#/formulario`, `#/formulario/c-q` | 13 cajas Hip./Tesis/Símb., «Tapar» para recitar, «Solo ★» y «Si piden → usa» |
-| Relámpago | `#/relampago` | 16 V/F contra un reloj de 8 minutos, corrección al instante |
+| Relámpago | `#/relampago`, `#/relampago/mercado`, `#/relampago/riesgo` | 16 V/F por mundo contra un reloj de 8 minutos, corrección al instante |
 | Arcade | `#/arcade`, `#/arcade/filas` | Cinco minijuegos de la materia del control, con récord y medallas (ver abajo) |
 | Logros | `#/logros` | Rango, estrellas por nivel, jefes, 12 logros y el botón para borrar la partida |
 | Un resultado | `#/ref/prop-ck` | Redirige al nivel donde vive |
@@ -150,6 +239,22 @@ filtros, una reverb sintética y un limitador). Lo nuevo:
 ## Pruebas
 
 `bash pruebas/probar.sh`:
+
+- **probar_riesgo.mjs** — ~5 500 comprobaciones de la mesa de riesgo: cada
+  respuesta de los saltos y de los jefes recalculada con una $e^{tG}$ y un
+  resolvedor lineal propios, y por simulación de la cadena (recesiones por
+  década, inventario en el tope, tiempo de 0 a +2, Yule, la canasta, el
+  ángel caído, la M/M/1); el comité; las figuras ($\pi\propto\psi/\lambda$,
+  tiempos de absorción); el régimen musical.
+
+- **probar_poisson.mjs** — ~11 700 comprobaciones del mundo 2: cada
+  respuesta numérica de los ticks y de los jefes del mercado recalculada con
+  fórmulas escritas aparte, y las delicadas también por **simulación**
+  desde esperas exponenciales (la central del apunte, Rincón 103, las seis
+  confirmaciones, la carrera del libro, la auditoría, el adelgazamiento de
+  la U, el bono, CreditRisk+, el PIN); el arcade del mercado (el CV ordena
+  las cintas, P(N ≤ k) contra simulación); las constantes de las figuras;
+  el lector con factoriales.
 
 - **probar_modelos.mjs** — ~9500 comprobaciones (casi todas, problemas del
   arcade: cada fila fabricada suma cero, r y q bien leídas, cada cuenta del

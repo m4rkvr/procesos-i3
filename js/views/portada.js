@@ -7,13 +7,16 @@
    en la portada). «Pulsa para empezar» es literal: el primer gesto
    despierta el audio y arranca la música (el navegador no deja antes).
 
-   Debajo, la ficha del jugador (rango, XP, estrellas, jefes), qué está
-   sonando y las puertas.
+   Debajo, la ficha del jugador (rango, XP, estrellas, jefes), los dos
+   MUNDOS (la cadena del Control 3 y el mercado de la I3, con la cuenta
+   regresiva hasta el 12 de noviembre), qué está sonando y las puertas.
    ============================================================ */
 
 import { mdInline, esc, tipografiar } from '../math.js';
 import { CURSO } from '../../content/curso.js';
-import { NIVELES, JEFES, MAPA, href, nombreNodo, RELAMPAGO } from '../../content/index.js';
+import { NIVELES, JEFES, MAPA, href, nombreNodo, RELAMPAGO, RELAMPAGO_MERCADO, RELAMPAGO_RIESGO, MUNDOS, nivelesDe, jefesDe } from '../../content/index.js';
+import { diasPara } from '../../content/mundos.js';
+import { avancePrueba } from './mapa.js';
 import { CAJAS } from '../../content/formulario.js';
 import { MINIJUEGOS } from '../../content/minijuegos.js';
 import * as P from '../juego/progreso.js';
@@ -80,15 +83,40 @@ function fichaJugador() {
   </section>`;
 }
 
+function cuentaRegresiva(M) {
+  const d = diasPara(M);
+  if (d === null) return '';
+  if (d > 1) return `<span class="po-mundo-cuenta"><b>${d}</b> días para la ${M.prueba} · ${M.fechaTxt}</span>`;
+  if (d === 1) return `<span class="po-mundo-cuenta"><b>Mañana</b> es la ${M.prueba}</span>`;
+  if (d === 0) return `<span class="po-mundo-cuenta"><b>Hoy</b> es la ${M.prueba}. ¡Suerte!</span>`;
+  return `<span class="po-mundo-cuenta">La ${M.prueba} fue el ${M.fechaTxt}</span>`;
+}
+
+function mundosHTML() {
+  return `<section class="po-mundos" aria-label="Los mundos">
+    ${MUNDOS.map(M => {
+      const pct = Math.round(100 * avancePrueba(M.id));
+      return `<a class="po-mundo po-mundo-${M.id}" href="#/mapa/${M.id}">
+        <span class="po-mundo-n">${M.etiqueta} · ${M.id === 'mercado' ? 'cap. 4' : M.id === 'riesgo' ? 'cap. 5' : ''} ${M.prueba}</span>
+        <span class="po-mundo-t">${esc(M.nombre)}</span>
+        <span class="po-mundo-s">${esc(M.resumen)}</span>
+        <span class="po-mundo-datos">${nivelesDe(M.id).length} niveles · ${jefesDe(M.id).length} jefes · <b>${pct} %</b> hecho</span>
+        <span class="po-jug-barra" aria-hidden="true"><i style="transform:scaleX(${Math.max(0.02, pct / 100).toFixed(3)})"></i></span>
+        ${cuentaRegresiva(M)}
+      </a>`;
+    }).join('')}
+  </section>`;
+}
+
 function puertas() {
   const nRetos = NIVELES.reduce((s, n) => s + n.bloques.filter(b => b.t === 'reto').length, 0);
   const nCajas = CAJAS.reduce((s, g) => s + g.cajas.length, 0);
   return [
-    ['#/mapa', 'Mapa', 'La materia como diagrama de una cadena: ocho estados para recorrer', `${nRetos} desafíos`],
-    ['#/jefes', 'Jefes', 'La central telefónica y la Ayudantía 10, por fases y con su desarrollo', `${JEFES.length} jefes`],
-    ['#/formulario', 'Formulario', 'Las cajas del control, con «Tapar» para recitar y «Si piden → usa»', `${nCajas} cajas`],
-    ['#/relampago', 'Relámpago', 'Verdadero o falso contra el reloj', `${RELAMPAGO.length} preguntas`],
-    ['#/arcade', 'Arcade', 'Cinco minijuegos: lluvia de filas, apuestas de relojes, memorama, la mecha, cronómetro', `${MINIJUEGOS.length} máquinas`],
+    ['#/mapa/riesgo', 'Mapa', 'Tres mundos: la cadena (Control 3), la historia previa (Poisson, cap. 4) y la mesa de riesgo (cadenas a tiempo continuo, cap. 5: la I3)', `${nRetos} desafíos`],
+    ['#/jefes', 'Jefes', 'La central y la Ayudantía 10; Alegría, Rincón y quince casos reales de las finanzas', `${JEFES.length} jefes`],
+    ['#/formulario', 'Formulario', 'Las cajas del control y de la I3, con «Tapar» para recitar y «Si piden → usa»', `${nCajas} cajas`],
+    ['#/relampago/riesgo', 'Relámpago', 'Verdadero o falso contra el reloj, en cada mundo', `${RELAMPAGO.length + RELAMPAGO_MERCADO.length + RELAMPAGO_RIESGO.length} preguntas`],
+    ['#/arcade', 'Arcade', `${MINIJUEGOS.length} minijuegos: los de la cadena, los del mercado y el comité de riesgo`, `${MINIJUEGOS.length} máquinas`],
     ['#/logros', 'Logros', 'Tu partida: rango, estrellas, jefes y logros', 'partida']
   ];
 }
@@ -100,13 +128,15 @@ export function vistaPortada(host) {
     <section class="po-titulo">
       <span class="etq po-sobre">${CURSO.nombre} · ${CURSO.semestre} · ${CURSO.prueba}</span>
       <h1 class="po-grande"><span>Tiempo</span><span>continuo</span></h1>
-      <p class="po-sub">Cadenas de Markov · <em>${CURSO.prueba}, ${CURSO.camino}</em></p>
+      <p class="po-sub">Cadenas de Markov y el proceso de Poisson · <em>${CURSO.camino}</em></p>
       <div class="po-emblema">${emblema('emblema-grande', true)}</div>
       <p class="po-pulsa" data-pulsa>Pulsa cualquier tecla para encender la música</p>
       <p class="po-suena" data-suena hidden>${icono('nota')} <span data-suena-txt></span> <a href="#/nivel/n3/musica">¿qué es esto?</a></p>
     </section>
 
     ${fichaJugador()}
+
+    ${mundosHTML()}
 
     <nav class="po-puertas" aria-label="Secciones">
       <h2 class="po-puertas-tit">Menú</h2>

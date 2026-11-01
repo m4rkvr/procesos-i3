@@ -56,7 +56,16 @@ function prueba(nombre, cond, extra = '') { if (cond) ok++; else { mal++; consol
 const RUTAS = ['/', '/mapa', '/nivel/n0', '/nivel/n1', '/nivel/n2', '/nivel/n3', '/nivel/n4', '/nivel/n5', '/nivel/n6', '/nivel/n7',
   '/jefes', '/jefe/j-central', '/jefe/j-jesse', '/jefe/j-barberia', '/jefe/j-fabrica', '/jefe/j-generador', '/jefe/j-canal',
   '/formulario', '/relampago', '/logros', '/ref/prop-ck', '/nivel/n3/musica', '/formulario/si-piden',
-  '/arcade', '/arcade/filas', '/arcade/relojes', '/arcade/memorama', '/arcade/mecha', '/arcade/cronometro'];
+  '/arcade', '/arcade/filas', '/arcade/relojes', '/arcade/memorama', '/arcade/mecha', '/arcade/cronometro',
+  /* El mundo 2: el mercado (el proceso de Poisson). */
+  '/mapa/mercado', '/mapa/cadena', '/nivel/p0', '/nivel/p1', '/nivel/p2', '/nivel/p3', '/nivel/p4', '/nivel/p5', '/nivel/p6', '/nivel/p7', '/nivel/p8', '/nivel/p9',
+  '/jefe/j-mesa', '/jefe/j-ventanilla', '/jefe/j-bloques', '/jefe/j-libro', '/jefe/j-auditor', '/jefe/j-intradia', '/jefe/j-knight', '/jefe/j-catbond',
+  '/jefe/j-creditrisk', '/jefe/j-pin', '/relampago/mercado', '/formulario/c-pp-compuesto', '/formulario/si-piden-mercado', '/ref/prop-pp-uniformes',
+  '/arcade/es-poisson', '/arcade/sobre-bajo', '/arcade/pizarra',
+  /* La I3: la mesa de riesgo (cadenas a tiempo continuo, cap. 5). */
+  '/mapa/riesgo', '/nivel/r0', '/nivel/r1', '/nivel/r2', '/nivel/r3', '/nivel/r4', '/nivel/r5', '/nivel/r6', '/nivel/r7',
+  '/jefe/j-145', '/jefe/j-recesion', '/jefe/j-inventario', '/jefe/j-motor', '/jefe/j-svb', '/jefe/j-cartera', '/jefe/j-angel',
+  '/relampago/riesgo', '/formulario/c-r-g', '/formulario/si-piden-riesgo', '/ref/prop-yule', '/arcade/comite'];
 
 (async () => {
   const pw = cargarPlaywright();
@@ -109,7 +118,9 @@ const RUTAS = ['/', '/mapa', '/nivel/n0', '/nivel/n1', '/nivel/n2', '/nivel/n3',
     }
 
     /* ---------------------------------------------- figuras */
-    const FIGS = { n0: ['trayectoria'], n1: ['chapman'], n2: ['sin-memoria'], n3: ['relojes'], n4: ['zoom-origen', 'constructor'], n5: ['kolmogorov'], n6: ['taylor'], n7: ['dos-estados'] };
+    const FIGS = { n0: ['trayectoria'], n1: ['chapman'], n2: ['sin-memoria'], n3: ['relojes'], n4: ['zoom-origen', 'constructor'], n5: ['kolmogorov'], n6: ['taylor'], n7: ['dos-estados'],
+      p0: ['cinta'], p1: ['conteos'], p2: ['inspeccion'], p3: ['superposicion'], p4: ['uniformes'], p5: ['zoom-h'], p6: ['intradia'], p7: ['compuesto'], p8: ['mixto'], p9: ['plano'],
+      r0: ['calificaciones'], r1: ['cohorte'], r2: ['estimador'], r3: ['regimen'], r4: ['inventario'], r5: ['yule'], r6: ['absorcion'], r7: ['saltos-tiempo'] };
     for (const [n, figs] of Object.entries(FIGS)) {
       await p.goto(U + '/nivel/' + n);
       await p.waitForTimeout(900);
@@ -225,6 +236,66 @@ const RUTAS = ['/', '/mapa', '/nivel/n0', '/nivel/n1', '/nivel/n2', '/nivel/n3',
     prueba('arcade: el cronómetro corrige', /Era/.test(await g.textContent('[data-fb]')));
     const pj = await g.evaluate(() => JSON.parse(localStorage.getItem('procesos-i3/partida/v1')));
     prueba('arcade: récord y medallas guardados', pj.minijuegos.memorama.mejor === 6 && pj.minijuegos.memorama.medallas === 3 && !!pj.logros['arcade-oro']);
+    /* El mercado: el acento, un nivel resuelto con factoriales, un jefe y su arena. */
+    await g.goto(U + '/nivel/p1'); await g.waitForTimeout(900);
+    prueba('mercado: el nivel marca data-mundo', (await g.evaluate(() => document.documentElement.getAttribute('data-mundo'))) === 'mercado');
+    prueba('mercado: el acento es verde', /82,\s*224,\s*140|52e08c/i.test(await g.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acento') + getComputedStyle(document.querySelector('.cap-titulo') || document.body).color)));
+    await g.fill('#dsi-p1-d2', 'e^-2·2^2/2!'); await g.press('#dsi-p1-d2', 'Enter'); await g.waitForTimeout(300);
+    prueba('mercado: «e^-2·2^2/2!» se acepta', (await g.getAttribute('#ds-p1-d2', 'class')).includes('ds-ok'));
+    await g.fill('#dsi-p1-d3', String(2 * Math.exp(-2) * Math.exp(-6) * Math.pow(6, 4) / 24)); await g.click('#ds-p1-d3 .ds-comprobar'); await g.waitForTimeout(200);
+    prueba('mercado: la trampa de los no independientes explica', /independientes/.test(await g.textContent('#ds-p1-d3 .ds-fb')));
+    await g.goto(U + '/jefe/j-libro'); await g.waitForTimeout(900);
+    prueba('mercado: el jefe muestra el caso real', await g.isVisible('.jf-contexto'));
+    for (const [f, v] of [['f1', '5'], ['f2', '3/5'], ['f3', '1-0,4^4-4(0,6)(0,4)^3'], ['f4', '2,928'], ['f5', '2,928/5']]) { await g.fill(`#dsi-j-libro\\/${f}`, v); await g.click(`#ds-j-libro\\/${f} .ds-comprobar`); await g.waitForTimeout(120); }
+    await g.click('#ds-j-libro\\/f6 .ds-op[data-k="0"]'); await g.waitForTimeout(500);
+    prueba('mercado: el libro de órdenes cae', (await g.getAttribute('[data-jefe]', 'class')).includes('vencido'));
+    await g.goto(U + '/mapa'); await g.waitForTimeout(700);
+    prueba('mercado: #/mapa abre el mundo del último nodo', (await g.getAttribute('.mapa-pagina', 'data-mapa-mundo')) === 'mercado' && (await g.$$('.mapa-nodo.tipo-jefe.hecho')).length === 1);
+    await g.goto(U + '/relampago/mercado'); await g.waitForTimeout(500);
+    await g.click('.rl-comenzar'); await g.waitForTimeout(400);
+    const vm = await g.evaluate(async () => (await import('./content/relampago.js')).RELAMPAGO_MERCADO.map(q => [q.id, q.v]));
+    for (const [id, v] of vm) await g.click(`.rl-q[data-q="${id}"] .rl-b[data-v="${v ? 'v' : 'f'}"]`);
+    await g.waitForTimeout(500);
+    prueba('relámpago del mercado: ronda perfecta y su logro', /16\/16/.test(await g.textContent('[data-tablero]')) &&
+      await g.evaluate(() => !!JSON.parse(localStorage.getItem('procesos-i3/partida/v1')).logros['relampago-mercado']));
+    await g.goto(U + '/arcade/es-poisson'); await g.waitForTimeout(400);
+    await g.click('.mj-jugar'); await g.waitForTimeout(400);
+    await g.click('.ep-cinta[data-j="0"]'); await g.waitForTimeout(300);
+    prueba('arcade: ¿Es Poisson? revela las tres cintas', (await g.$$('.ep-cinta.ep-poisson')).length === 1 && /CV/.test(await g.textContent('[data-cintas]')));
+    await g.goto(U + '/arcade/sobre-bajo'); await g.waitForTimeout(400);
+    await g.click('.mj-jugar'); await g.waitForTimeout(300);
+    await g.click('.mj-op[data-o="pasar"]'); await g.waitForTimeout(2400);
+    prueba('arcade: Más o menos corre la ventana y analiza', !!(await g.$('.cr-tabla')) && !!(await g.$('.mj-sig')));
+    await g.goto(U + '/arcade/pizarra'); await g.waitForTimeout(400);
+    await g.click('.mj-jugar'); await g.waitForTimeout(900);
+    prueba('arcade: la pizarra pregunta (sin $ sueltos)', await g.evaluate(() => { const t = document.querySelector('.cn-tarjeta'); return !!t.querySelector('mjx-container') && !/\$/.test(t.innerText); }));
+    /* La mesa de riesgo: el acento, un desafío con una fórmula, un jefe entero, su arena y el comité. */
+    await g.goto(U + '/nivel/r3'); await g.waitForTimeout(900);
+    prueba('riesgo: el nivel marca data-mundo', (await g.evaluate(() => document.documentElement.getAttribute('data-mundo'))) === 'riesgo');
+    prueba('riesgo: el acento es naranja', /255,\s*154,\s*60|ff9a3c/i.test(await g.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--acento') + getComputedStyle(document.querySelector('.cap-titulo') || document.body).color)));
+    await g.fill('#dsi-r3-d1', '0,2/1,4(1-e^-1,4)'); await g.press('#dsi-r3-d1', 'Enter'); await g.waitForTimeout(300);
+    prueba('riesgo: «0,2/1,4(1-e^-1,4)» se acepta', (await g.getAttribute('#ds-r3-d1', 'class')).includes('ds-ok'));
+    await g.goto(U + '/jefe/j-angel'); await g.waitForTimeout(900);
+    for (const [f, v] of [['f1', '20'], ['f2', '1/3'], ['f3', '0,05/12'], ['f4', '80'], ['f5', '3']]) { await g.fill(`#dsi-j-angel\\/${f}`, v); await g.click(`#ds-j-angel\\/${f} .ds-comprobar`); await g.waitForTimeout(120); }
+    await g.waitForTimeout(500);
+    prueba('riesgo: el ángel caído cae', (await g.getAttribute('[data-jefe]', 'class')).includes('vencido'));
+    prueba('riesgo: logro del ángel', await g.evaluate(() => !!JSON.parse(localStorage.getItem('procesos-i3/partida/v1')).logros.angel));
+    await g.goto(U + '/mapa'); await g.waitForTimeout(700);
+    prueba('riesgo: #/mapa abre la mesa de riesgo', (await g.getAttribute('.mapa-pagina', 'data-mapa-mundo')) === 'riesgo' && (await g.$$('.mapa-nodo.tipo-jefe.hecho')).length === 1);
+    prueba('riesgo: el mapa enlaza la historia previa', !!(await g.$('a[href="#/mapa/mercado"].btn')));
+    await g.goto(U + '/relampago/riesgo'); await g.waitForTimeout(500);
+    await g.click('.rl-comenzar'); await g.waitForTimeout(400);
+    const vr = await g.evaluate(async () => (await import('./content/relampago.js')).RELAMPAGO_RIESGO.map(q => [q.id, q.v]));
+    for (const [id, v] of vr) await g.click(`.rl-q[data-q="${id}"] .rl-b[data-v="${v ? 'v' : 'f'}"]`);
+    await g.waitForTimeout(500);
+    prueba('relámpago de la mesa: ronda perfecta y su logro', /16\/16/.test(await g.textContent('[data-tablero]')) &&
+      await g.evaluate(() => !!JSON.parse(localStorage.getItem('procesos-i3/partida/v1')).logros['relampago-riesgo']));
+    await g.goto(U + '/arcade/comite'); await g.waitForTimeout(400);
+    await g.click('.mj-jugar'); await g.waitForTimeout(900);
+    prueba('arcade: el comité pregunta (sin $ sueltos)', await g.evaluate(() => { const t = document.querySelector('.cn-tarjeta'); return !!t.querySelector('mjx-container') && !/\$/.test(t.innerText); }));
+    await g.goto(U + '/formulario'); await g.waitForTimeout(500);
+    await g.click('.f-mundo[data-m="cadena"]'); await g.waitForTimeout(200);
+    prueba('formulario: el selector de mundo cambia de cajas', await g.isVisible('#c-q') && !(await g.isVisible('#c-pp-compuesto')));
     prueba('juego: sin excepciones', errJ.length === 0, errJ.join(' | '));
     await cj.close();
 

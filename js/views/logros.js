@@ -7,7 +7,7 @@
    ============================================================ */
 
 import { mdInline, esc, tipografiar } from '../math.js';
-import { NIVELES, JEFES, LOGROS, retosDe, fasesVida } from '../../content/index.js';
+import { LOGROS, retosDe, fasesVida, nivelesDe, jefesDe, MUNDOS } from '../../content/index.js';
 import * as P from '../juego/progreso.js';
 import { utilidades } from '../juego/logros.js';
 import { celebrarTodo, pintarMarcador } from '../juego/aviso.js';
@@ -31,19 +31,20 @@ function contenido() {
       <ol class="lg-escalera">${P.RANGOS.map(([xp, nom], i) => `<li class="${i <= r.indice ? 'on' : ''}"><span>${xp}</span> ${esc(nom)}</li>`).join('')}</ol>
     </section>
 
-    <h2 class="h-seccion"><span class="h-seccion-num">★</span> Estados</h2>
-    <ul class="lg-lista">${NIVELES.map(n => {
+    ${MUNDOS.map(M => `
+    <h2 class="h-seccion"><span class="h-seccion-num">${M.chip}</span> ${M.nombre} · ${M.unidad === 'Tick' ? 'ticks' : 'estados'}</h2>
+    <ul class="lg-lista">${nivelesDe(M.id).map(n => {
       const ids = retosDe(n).map(d => d.id);
       return `<li><a href="#/nivel/${n.id}"><span class="lg-n">${n.num}</span><span class="lg-t">${mdInline(n.titulo)}</span>
         <span class="lg-c">${P.resueltos(ids)}/${ids.length}</span><span class="nv-estrellas">${ESTRELLAS(u.estrellas(n.id))}</span></a></li>`;
     }).join('')}</ul>
 
-    <h2 class="h-seccion"><span class="h-seccion-num">${icono('corona')}</span> Jefes</h2>
-    <ul class="lg-lista">${JEFES.map(j => {
+    <h2 class="h-seccion"><span class="h-seccion-num">${icono('corona')}</span> ${M.nombre} · jefes</h2>
+    <ul class="lg-lista">${jefesDe(M.id).map(j => {
       const v = fasesVida(j), g = v.filter(f => P.desafio(f.id).ok).length;
       return `<li><a href="#/jefe/${j.id}"><span class="lg-n">${u.vencido(j.id) ? '✓' : '·'}</span><span class="lg-t">${mdInline(j.nombre)}</span>
         <span class="lg-c">${g}/${v.length} fases</span><span class="lg-f">${mdInline(j.fuente)}</span></a></li>`;
-    }).join('')}</ul>
+    }).join('')}</ul>`).join('')}
 
     <h2 class="h-seccion"><span class="h-seccion-num">${icono('trofeo')}</span> Logros</h2>
     <div class="lg-logros">${LOGROS.map(l => `<div class="lg-logro${p.logros[l.id] ? ' on' : ''}">

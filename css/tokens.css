@@ -142,6 +142,62 @@
   --grano:       .035;
 }
 
+/* El mundo 2, el mercado (el proceso de Poisson): el acento pasa del cian
+   de la consola al VERDE de una pizarra de bolsa. Solo cambian el acento y
+   sus parientes; el lila, el oro y el rosa siguen significando lo mismo. */
+:root[data-mundo="mercado"] {
+  --acento:     #52E08C;   /* (12:1) */
+  --acento-2:   #9BF0BE;
+  --hielo:      #B6F7D0;
+  --hielo-texto:#B6F7D0;
+  --panel:      #3FCB7B;
+  --sobre-panel:#03170B;
+  --acento-velo: rgba(82, 224, 140, .07);
+  --hielo-velo:  rgba(182, 247, 208, .08);
+  --linea:       rgba(82, 224, 140, .5);
+  --e0: #52E08C;
+}
+:root[data-tema="dia"][data-mundo="mercado"] {
+  --acento:     #0B6B3A;   /* (6,6:1) */
+  --acento-2:   #08502B;
+  --hielo:      #158A4C;
+  --hielo-texto:#0C6A38;
+  --panel:      #3DBA74;
+  --sobre-panel:#03170B;
+  --acento-velo: rgba(11, 107, 58, .07);
+  --hielo-velo:  rgba(21, 138, 76, .09);
+  --linea:       rgba(11, 107, 58, .45);
+  --e0: #0E7A43;
+}
+
+/* La I3, la mesa de riesgo (cadenas a tiempo continuo, cap. 5): el naranja
+   de una terminal financiera. Distinto del oro (que solo premia) y del rosa
+   (que solo avisa). */
+:root[data-mundo="riesgo"] {
+  --acento:     #FF9A3C;   /* (9:1) */
+  --acento-2:   #FFC48A;
+  --hielo:      #FFD3A8;
+  --hielo-texto:#FFD3A8;
+  --panel:      #F08A2C;
+  --sobre-panel:#1A0A00;
+  --acento-velo: rgba(255, 154, 60, .07);
+  --hielo-velo:  rgba(255, 211, 168, .08);
+  --linea:       rgba(255, 154, 60, .5);
+  --e0: #FF9A3C;
+}
+:root[data-tema="dia"][data-mundo="riesgo"] {
+  --acento:     #A0450B;   /* (6,3:1) */
+  --acento-2:   #7A3207;
+  --hielo:      #B9560F;
+  --hielo-texto:#93400A;
+  --panel:      #E07F2A;
+  --sobre-panel:#1A0A00;
+  --acento-velo: rgba(160, 69, 11, .07);
+  --hielo-velo:  rgba(185, 86, 15, .09);
+  --linea:       rgba(160, 69, 11, .45);
+  --e0: #A0450B;
+}
+
 @media (max-width: 700px) {
   :root { --cuerpo: 16.5px; --cab-alto: 52px; }
 }

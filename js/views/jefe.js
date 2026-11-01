@@ -16,7 +16,7 @@
    ============================================================ */
 
 import { md, mdInline, tipografiar } from '../math.js';
-import { JEFES, jefe, fasesVida, DESAFIOS } from '../../content/index.js';
+import { JEFES, jefe, jefesDe, fasesVida, DESAFIOS, mundo, MUNDOS } from '../../content/index.js';
 import { desafioHTML, activarDesafios } from '../juego/desafio.js';
 import * as P from '../juego/progreso.js';
 import { celebrarTodo } from '../juego/aviso.js';
@@ -38,18 +38,22 @@ function vidaHTML(j) {
 
 export function vistaJefes(host) {
   titular('Jefes', 'Los jefes');
-  const ctrl = JEFES.filter(j => j.control), otros = JEFES.filter(j => !j.control);
+  const JC = jefesDe('cadena');
+  const ctrl = JC.filter(j => j.control), otros = JC.filter(j => !j.control);
+  const seccion = (M, tit, js) => js.length ? `<h2 class="h-seccion" data-mundo-sec="${M.id}"><span class="h-seccion-num">${M.chip}</span> ${M.nombre} · ${tit}</h2>
+    <div class="jf-grilla">${js.map(tarjetaJefeHTML).join('')}</div>` : '';
   host.innerHTML = `
   <div class="pagina-media jefes-lista">
     <header class="cab-pagina">
       <span class="sobre etq">${icono('corona')} Los ejercicios</span>
       <h1 class="titulo-display">Jefes</h1>
-      <p class="bajada">Cada ejercicio es un jefe y su vida son sus fases: resuelve una y le quitas un trozo. Los cinco primeros son los del <strong>Control 3</strong>: el de la central telefónica del apunte y los dos primeros ejercicios de la Ayudantía 10.</p>
+      <p class="bajada">Cada ejercicio es un jefe y su vida son sus fases: resuelve una y le quitas un trozo. En la cadena, los del <strong>Control 3</strong> (la central del apunte y la Ayudantía 10). Para la <strong>I3</strong>: la historia previa (el mercado, Poisson) y la mesa de riesgo (cadenas a tiempo continuo, cap. 5), cada una con ejercicios de libro y casos reales de las finanzas.</p>
     </header>
-    <h2 class="h-seccion"><span class="h-seccion-num">C3</span> Para el control</h2>
+    <h2 class="h-seccion" data-mundo-sec="cadena"><span class="h-seccion-num">C3</span> La cadena · para el control</h2>
     <div class="jf-grilla">${ctrl.map(tarjetaJefeHTML).join('')}</div>
-    <h2 class="h-seccion"><span class="h-seccion-num">I3</span> Rumbo a la interrogación</h2>
+    <h2 class="h-seccion" data-mundo-sec="cadena"><span class="h-seccion-num">I3</span> La cadena · rumbo a la interrogación</h2>
     <div class="jf-grilla">${otros.map(tarjetaJefeHTML).join('')}</div>
+    ${MUNDOS.filter(M => M.id !== 'cadena').reverse().map(M => seccion(M, 'ejercicios de libro', jefesDe(M.id).filter(j => !j.contexto)) + seccion(M, 'casos reales', jefesDe(M.id).filter(j => j.contexto))).join('')}
   </div>`;
   celebrarTodo();
   tipografiar([host]);
@@ -66,18 +70,24 @@ export function vistaJefe(host, id, ancla) {
   host.innerHTML = `
   <article class="jefe${vencido() ? ' vencido' : ''}" data-jefe>
     <header class="jf-cab">
-      <a class="cap-miga etq" href="#/jefes">${icono('corona')} Jefes · ${mdInline(j.fuente)}</a>
+      <a class="cap-miga etq" href="#/jefes">${icono('corona')} Jefes · ${mundo(j.mundo).nombre} · ${mdInline(j.fuente)}</a>
       <div class="jf-cab-fila">
         <div class="jf-retrato" aria-hidden="true">${icono('corona')}</div>
         <div class="jf-cab-txt">
           <h1 class="jf-titulo">${mdInline(j.nombre)}</h1>
           <p class="cap-bajada">${mdInline(j.resumen)}</p>
-          ${j.control ? '<span class="chip chip-control">Entra en el Control 3</span>' : '<span class="chip chip-mini">Para la I3</span>'}
+          ${j.control ? '<span class="chip chip-control">Entra en el Control 3</span>'
+            : mundo(j.mundo).fecha ? `<span class="chip chip-control">${j.secreto ? 'Secreto · ' : ''}${mundo(j.mundo).sigue ? 'Historia previa · ' : ''}I3 · ${mundo(j.mundo).fechaCorta}</span>` : '<span class="chip chip-mini">Para la I3</span>'}
         </div>
       </div>
       ${vidaHTML(j)}
       <p class="jf-derrota" data-derrota${vencido() ? '' : ' hidden'}>${icono('trofeo')} Vencido. El desarrollo está abierto abajo.</p>
     </header>
+
+    ${j.contexto ? `<section class="jf-contexto">
+      <span class="etq jf-contexto-etq">${icono('libro')} El caso real</span>
+      <div class="jf-contexto-md">${md(j.contexto)}</div>
+    </section>` : ''}
 
     <section class="jf-enunciado">
       <span class="etq jf-enunciado-etq">Enunciado · ${mdInline(j.fuente)}</span>
@@ -99,7 +109,7 @@ export function vistaJefe(host, id, ancla) {
         ${pasosHTML(j.desarrollo)}
       </details>
       <details class="jf-compacto" id="compacto"${vencido() ? ' open' : ''}>
-        <summary><span class="jf-sol-tit">Cómo se escribe en el control</span><span class="jf-spoiler">la versión compacta</span></summary>
+        <summary><span class="jf-sol-tit">Cómo se escribe en ${j.mundo === 'cadena' ? 'el control' : 'la prueba'}</span><span class="jf-spoiler">la versión compacta</span></summary>
         <div class="jf-compacto-md">${md(j.compacto)}</div>
       </details>
       <div class="jf-trampas">
@@ -110,9 +120,9 @@ export function vistaJefe(host, id, ancla) {
 
     <nav class="cap-nav" aria-label="Otros jefes">
       ${(() => {
-        const i = JEFES.indexOf(j), a = JEFES[i - 1], s = JEFES[i + 1];
-        return (a ? `<a class="cap-nav-a ant" href="#/jefe/${a.id}"><span class="etq">← Jefe anterior</span><span class="cap-nav-tit">${mdInline(a.nombre)}</span></a>` : '<a class="cap-nav-a ant" href="#/mapa"><span class="etq">← Volver</span><span class="cap-nav-tit">Al mapa</span></a>') +
-          (s ? `<a class="cap-nav-a sig" href="#/jefe/${s.id}"><span class="etq">Siguiente jefe →</span><span class="cap-nav-tit">${mdInline(s.nombre)}</span></a>` : '<a class="cap-nav-a sig" href="#/mapa"><span class="etq">Volver →</span><span class="cap-nav-tit">Al mapa</span></a>');
+        const L = jefesDe(j.mundo), i = L.indexOf(j), a = L[i - 1], s = L[i + 1];
+        return (a ? `<a class="cap-nav-a ant" href="#/jefe/${a.id}"><span class="etq">← Jefe anterior</span><span class="cap-nav-tit">${mdInline(a.nombre)}</span></a>` : `<a class="cap-nav-a ant" href="#/mapa/${j.mundo}"><span class="etq">← Volver</span><span class="cap-nav-tit">Al mapa</span></a>`) +
+          (s ? `<a class="cap-nav-a sig" href="#/jefe/${s.id}"><span class="etq">Siguiente jefe →</span><span class="cap-nav-tit">${mdInline(s.nombre)}</span></a>` : `<a class="cap-nav-a sig" href="#/mapa/${j.mundo}"><span class="etq">Volver →</span><span class="cap-nav-tit">Al mapa</span></a>`);
       })()}
     </nav>
   </article>`;

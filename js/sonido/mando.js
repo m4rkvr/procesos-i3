@@ -181,10 +181,13 @@ function posicion(partes) {
 }
 
 /** La zona de la música según la ruta. */
-export function zonaDe(partes) {
+export function zonaDe(partes, mundo = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-mundo')) || 'cadena') {
   if (partes[0] === 'jefe') return 'jefe';
   if (partes[0] === 'arcade' && partes[1]) return 'arcade';
   if (partes[0] === 'mapa' || partes[0] === 'jefes') return 'mapa';
+  /* Fuera de la cadena (app.js marca data-mundo antes de sonar la ruta), cada mundo tiene su zona:
+     en el mercado las campanas siguen la U de una sesión; en la mesa de riesgo la música tiene régimen. */
+  if (mundo === 'mercado' || mundo === 'riesgo') return mundo;
   return 'calma';
 }
 
